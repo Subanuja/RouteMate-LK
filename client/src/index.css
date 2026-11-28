@@ -33,7 +33,7 @@
   --shadow-soft: 0 18px 40px rgba(23, 37, 84, 0.14);
   --radius: 22px;
   --radius-control: 14px;
-  --font: 'Manrope', 'Segoe UI', sans-serif;
+  --font: 'Manrope', 'Noto Sans Sinhala', 'Noto Sans Tamil', 'Segoe UI', sans-serif;
   --max: 1120px;
   --gradient-hero: linear-gradient(145deg, #14213d 0%, #176bff 68%, #00bfa6 100%);
   --gradient-primary: linear-gradient(135deg, #176bff 0%, #00bfa6 100%);
@@ -45,6 +45,14 @@
 
 * {
   box-sizing: border-box;
+}
+
+html[lang='si'] {
+  --font: 'Noto Sans Sinhala', 'Manrope', 'Segoe UI', sans-serif;
+}
+
+html[lang='ta'] {
+  --font: 'Noto Sans Tamil', 'Manrope', 'Segoe UI', sans-serif;
 }
 
 html {
@@ -1873,6 +1881,13 @@ a.feature-card {
   background: #14213d;
   box-shadow: var(--shadow);
   align-content: end;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.place-card:hover,
+.place-card:focus-visible {
+  transform: translateY(-2px);
 }
 
 .place-card img {
@@ -1909,6 +1924,16 @@ a.feature-card {
 
 .place-card span {
   color: rgba(255, 255, 255, 0.9);
+}
+
+.place-action {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.directory-card .btn {
+  width: 100%;
+  justify-content: center;
 }
 
 .place-credits {

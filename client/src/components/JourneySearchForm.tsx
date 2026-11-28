@@ -1,6 +1,7 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useI18n } from '../i18n/LanguageProvider'
 import { getStops } from '../services/transportService'
 import type { JourneySearchErrors, JourneySearchValues } from '../types'
 import type { TransportStop } from '../types/transport'
@@ -26,6 +27,7 @@ export function JourneySearchForm({
   onSubmit,
   onClear,
 }: JourneySearchFormProps) {
+  const { t, tx } = useI18n()
   const baseId = useId()
   const [values, setValues] = useState<JourneySearchValues>(initialValues)
   const [errors, setErrors] = useState<JourneySearchErrors>({})
@@ -58,13 +60,17 @@ export function JourneySearchForm({
   }, [])
 
   function resolveStop(name: string, stopId: string): TransportStop | null {
+    const typed = name.trim().toLowerCase()
     const selected = stops.find((stop) => stop.id === stopId)
-    if (selected && selected.name.toLowerCase() === name.trim().toLowerCase()) {
+    if (
+      selected &&
+      (selected.name.toLowerCase() === typed || tx(selected.name).toLowerCase() === typed)
+    ) {
       return selected
     }
 
     const matches = stops.filter(
-      (stop) => stop.name.toLowerCase() === name.trim().toLowerCase(),
+      (stop) => stop.name.toLowerCase() === typed || tx(stop.name).toLowerCase() === typed,
     )
     return matches.length === 1 ? matches[0] : null
   }
@@ -122,7 +128,7 @@ export function JourneySearchForm({
         <div className="from-field">
           <LocationInput
             id={`${baseId}-from`}
-            label="From location"
+            label={t('search.from')}
             value={values.from}
             suggestions={stops}
             loading={stopsLoading}
@@ -138,9 +144,9 @@ export function JourneySearchForm({
               }))
               setErrors((current) => ({ ...current, from: undefined, form: undefined }))
             }}
-            placeholder="Colombo Fort"
+            placeholder={t('search.fromPlaceholder')}
             required
-            error={errors.from}
+            error={errors.from ? tx(errors.from) : undefined}
           />
         </div>
         <div className="swap-wrap">
@@ -148,7 +154,7 @@ export function JourneySearchForm({
             type="button"
             variant="secondary"
             iconOnly
-            ariaLabel="Swap starting location and destination"
+            ariaLabel={t('search.swap')}
             onClick={swapLocations}
           >
             <ArrowLeftRight size={18} aria-hidden="true" />
@@ -157,7 +163,7 @@ export function JourneySearchForm({
         <div className="to-field">
           <LocationInput
             id={`${baseId}-to`}
-            label="Destination"
+            label={t('search.to')}
             value={values.to}
             suggestions={stops}
             loading={stopsLoading}
@@ -173,9 +179,9 @@ export function JourneySearchForm({
               }))
               setErrors((current) => ({ ...current, to: undefined, form: undefined }))
             }}
-            placeholder="Kandy"
+            placeholder={t('search.toPlaceholder')}
             required
-            error={errors.to}
+            error={errors.to ? tx(errors.to) : undefined}
           />
         </div>
       </div>
@@ -183,21 +189,20 @@ export function JourneySearchForm({
       <div className="search-options has-time">
         <Input
           id={`${baseId}-date`}
-          label="Travel date"
+          label={t('search.date')}
           type="date"
           value={values.date}
           min={todayIsoDate()}
           required
-          error={errors.date}
+          error={errors.date ? tx(errors.date) : undefined}
           onChange={(value) => update('date', value)}
         />
         <Input
           id={`${baseId}-time`}
-          label="Departure time"
+          label={t('search.time')}
           type="time"
           value={values.time}
-          required
-          error={errors.time}
+          error={errors.time ? tx(errors.time) : undefined}
           onChange={(value) => update('time', value)}
         />
         <TransportTypeSelector
@@ -208,15 +213,15 @@ export function JourneySearchForm({
           <Button type="submit">{submitLabel}</Button>
           {onClear ? (
             <Button type="button" variant="ghost" onClick={handleClear}>
-              Clear search
+              {t('search.clear')}
             </Button>
           ) : null}
         </div>
       </div>
 
-      {stopsLoading ? <p className="result-note">Loading locations…</p> : null}
-      {stopsError ? <FormError message={stopsError} /> : null}
-      {errors.form ? <FormError message={errors.form} /> : null}
+      {stopsLoading ? <p className="result-note">{t('search.loading')}</p> : null}
+      {stopsError ? <FormError message={tx(stopsError)} /> : null}
+      {errors.form ? <FormError message={tx(errors.form)} /> : null}
     </form>
   )
 }

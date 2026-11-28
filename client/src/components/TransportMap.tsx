@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css'
 import { divIcon, type LatLngExpression } from 'leaflet'
 import { Component, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { MapContainer, Marker, Polyline, TileLayer, Popup, useMap } from 'react-leaflet'
+import { useI18n } from '../i18n/LanguageProvider'
 import { transportLabels } from '../data/labels'
 import type { TransportStop } from '../types/transport'
 import { displayPosition, mapTileUrl, SRI_LANKA_VIEW } from '../utils/coordinates'
@@ -32,7 +33,7 @@ const railIcon = divIcon({
   popupAnchor: [0, -10],
 })
 
-class MapErrorBoundary extends Component<{ children: ReactNode }, BoundaryState> {
+class MapErrorBoundary extends Component<{ children: ReactNode; fallback: string }, BoundaryState> {
   state: BoundaryState = { failed: false }
 
   static getDerivedStateFromError(): BoundaryState {
@@ -43,7 +44,7 @@ class MapErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
     if (this.state.failed) {
       return (
         <p className="map-fallback" role="alert">
-          The map could not be displayed. You can still browse stops in the list.
+          {this.props.fallback}
         </p>
       )
     }
@@ -96,6 +97,7 @@ function LeafletMap({
   routePositions,
   onTileError,
 }: TransportMapProps) {
+  const { t, tx } = useI18n()
   const tileUrl = mapTileUrl()
   const selected = stops.find((stop) => stop.id === selectedId) ?? null
   const selectedPosition = selected ? displayPosition(selected) : null
@@ -144,17 +146,17 @@ function LeafletMap({
           eventHandlers={{ click: () => onSelect(stop.id) }}
         >
           <Popup>
-            <strong>{stop.name}</strong>
+            <strong>{tx(stop.name)}</strong>
             <br />
-            {stop.district}
+            {tx(stop.district)}
             <br />
-            {stop.stopType === 'bus_station' ? transportLabels.bus : transportLabels.station}
+            {stop.stopType === 'bus_station' ? tx(transportLabels.bus) : tx(transportLabels.station)}
             <br />
-            Data status: {stop.dataStatus}
+            {t('map.statusLine', { status: tx(stop.dataStatus) })}
             {approximate ? (
               <>
                 <br />
-                Approximate demonstration position. Not a surveyed stop.
+                {t('map.approximate')}
               </>
             ) : null}
           </Popup>
@@ -165,11 +167,12 @@ function LeafletMap({
 }
 
 export function TransportMap(props: TransportMapProps) {
+  const { t } = useI18n()
   const [tileError, setTileError] = useState(false)
 
   return (
     <>
-      <MapErrorBoundary>
+      <MapErrorBoundary fallback={t('map.unavailable')}>
         <LeafletMap
           {...props}
           onTileError={() => {
@@ -180,7 +183,7 @@ export function TransportMap(props: TransportMapProps) {
       </MapErrorBoundary>
       {tileError ? (
         <p className="map-fallback" role="alert">
-          Map pictures could not be loaded. You can still search and browse the stop list.
+          {t('map.tiles')}
         </p>
       ) : null}
     </>

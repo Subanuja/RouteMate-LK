@@ -1,26 +1,23 @@
 import { Menu, Route, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import type { LanguageCode } from '../types'
+import { useI18n } from '../i18n/LanguageProvider'
+import type { MessageKey } from '../i18n/messages'
 import { LanguageSelector } from './LanguageSelector'
 
-type NavbarProps = {
-  language: LanguageCode
-  onLanguageChange: (language: LanguageCode) => void
-}
-
-const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/journey-planner', label: 'Planner', end: false },
-  { to: '/schedules', label: 'Schedules', end: false },
-  { to: '/routes', label: 'Routes', end: false },
-  { to: '/universities', label: 'Universities', end: false },
-  { to: '/map', label: 'Map', end: false },
-  { to: '/alerts', label: 'Alerts', end: false },
-  { to: '/assistant', label: 'AI Assistant', end: false },
+const links: { to: string; label: MessageKey; end: boolean }[] = [
+  { to: '/', label: 'nav.home', end: true },
+  { to: '/journey-planner', label: 'nav.planner', end: false },
+  { to: '/schedules', label: 'nav.schedules', end: false },
+  { to: '/routes', label: 'nav.routes', end: false },
+  { to: '/universities', label: 'nav.universities', end: false },
+  { to: '/map', label: 'nav.map', end: false },
+  { to: '/alerts', label: 'nav.alerts', end: false },
+  { to: '/assistant', label: 'nav.assistant', end: false },
 ]
 
-export function Navbar({ language, onLanguageChange }: NavbarProps) {
+export function Navbar() {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -64,13 +61,13 @@ export function Navbar({ language, onLanguageChange }: NavbarProps) {
           onClick={() => setOpen((current) => !current)}
         >
           {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          <span className="visually-hidden">{open ? 'Close menu' : 'Open menu'}</span>
+          <span className="visually-hidden">{open ? t('nav.close') : t('nav.open')}</span>
         </button>
 
         <nav
           id="site-nav"
           className={open ? 'site-nav is-open' : 'site-nav'}
-          aria-label="Primary"
+          aria-label={t('nav.primary')}
         >
           {links.map((link, index) => (
             <NavLink
@@ -89,10 +86,10 @@ export function Navbar({ language, onLanguageChange }: NavbarProps) {
               }
               onClick={() => setOpen(false)}
             >
-              {link.label}
+              {t(link.label)}
             </NavLink>
           ))}
-          <LanguageSelector value={language} onChange={onLanguageChange} />
+          <LanguageSelector />
         </nav>
       </div>
     </header>

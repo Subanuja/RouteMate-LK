@@ -95,6 +95,13 @@ test('a general explanation does not require a database record', () => {
   assert.equal(reply.reply.includes('no matching RouteMate record'), false)
 })
 
+test('a Sinhala greeting is answered in Sinhala', () => {
+  const reply = localPlannerReply('Hi', null, 'si')
+  assert.match(reply.reply, /RouteMate/)
+  assert.equal(reply.reply.includes('Hello!'), false)
+  assert.match(reply.reply, /ආයුබෝවන්/)
+})
+
 test('a Tamil-English trip request uses the two place names in order', () => {
   const reply = localPlannerReply('Colombo la irunthu Kandy poganum')
 

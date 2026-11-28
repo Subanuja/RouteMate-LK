@@ -6,6 +6,7 @@
 import { openSession, publishSession, updateTravelSlots } from '../services/conversation.js'
 import { AssistantError, askRouteMate } from '../services/geminiService.js'
 import { localPlannerReply } from '../services/localAssistant.js'
+import { toEnglishQuery } from '../services/replyLanguage.js'
 
 const MAX_MESSAGE_LENGTH = 1000
 
@@ -31,10 +32,13 @@ export function validateChatRequest(body) {
     }
   }
 
+  const language = body.language === 'si' || body.language === 'ta' ? body.language : 'en'
+
   return {
     ok: true,
     value: {
       message,
+      language,
       previousInteractionId: typeof previous === 'string' && previous ? previous : null,
     },
   }
@@ -51,7 +55,7 @@ export async function postChat(req, res) {
   }
 
   const session = openSession(validation.value.previousInteractionId)
-  updateTravelSlots(validation.value.message, session)
+  updateTravelSlots(toEnglishQuery(validation.value.message), session)
 
   try {
     const data = await askRouteMate({ ...validation.value, session })
@@ -72,7 +76,7 @@ export async function postChat(req, res) {
       failure.statusCode === 429 || failure.statusCode === 503 || failure.statusCode === 504
     const configurationProblem = /not configured|configuration was rejected/i.test(failure.message)
     if (geminiUnavailable && !configurationProblem) {
-      const data = localPlannerReply(validation.value.message, session)
+      const data = localPlannerReply(validation.value.message, session, validation.value.language)
       session.messages.push({ role: 'assistant', text: data.reply })
       if (session.messages.length > 8) session.messages.shift()
       return res.json({ success: true, data })

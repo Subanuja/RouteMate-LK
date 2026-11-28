@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useI18n } from '../i18n/LanguageProvider'
 
 export function NotFoundPage() {
-  usePageTitle('Page not found · RouteMate LK')
+  const { t } = useI18n()
+  usePageTitle(t('notFound.pageTitle'))
 
   return (
     <div className="page">
       <div className="section-inner not-found">
         <p className="eyebrow">404</p>
-        <h1>Page not found</h1>
-        <p>That address does not match a page in RouteMate LK.</p>
+        <h1>{t('notFound.title')}</h1>
+        <p>{t('notFound.text')}</p>
         <Link className="btn btn-primary" to="/">
-          Back to home
+          {t('notFound.home')}
         </Link>
       </div>
     </div>

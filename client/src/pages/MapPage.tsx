@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SearchFilters } from '../components/SearchFilters'
 import { TransportMap } from '../components/TransportMap'
 import { demoDataLabel, transportLabels } from '../data/labels'
+import { useI18n } from '../i18n/LanguageProvider'
 import { ApiError } from '../services/api'
 import { getServices, getStops } from '../services/transportService'
 import type { TransportService, TransportStop } from '../types/transport'
@@ -15,10 +16,8 @@ import { displayPosition, routeLine } from '../utils/coordinates'
 
 type StopFilter = 'all' | 'bus_station' | 'railway_station'
 
-const coordinateMessage =
-  'Markers use approximate city positions so you can browse the demonstration network. They are not surveyed stop coordinates, and vehicles are not tracked.'
-
 export function MapPage() {
+  const { t, tx } = useI18n()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<StopFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -78,7 +77,9 @@ export function MapPage() {
       if (!needle) return true
       return (
         stop.name.toLowerCase().includes(needle) ||
-        stop.district.toLowerCase().includes(needle)
+        tx(stop.name).toLowerCase().includes(needle) ||
+        stop.district.toLowerCase().includes(needle) ||
+        tx(stop.district).toLowerCase().includes(needle)
       )
     })
   }, [category, query, stops])
@@ -95,21 +96,20 @@ export function MapPage() {
       <div className="section-inner stack">
         <PageHeader
           tone="map"
-          eyebrow="Explore Routes Across Sri Lanka."
-          title="Explore Transport Map"
-          description="Discover available transport stops and explore locations across Sri Lanka. Markers are approximate, and vehicles are not tracked."
+          eyebrow={t('map.eyebrow')}
+          title={t('map.title')}
+          description={t('map.description')}
         />
         <DemoNotice>
-          {demoDataLabel}. OpenStreetMap provides the background map. Markers use
-          approximate city positions, not surveyed stop coordinates.
+          {tx(demoDataLabel)}. {t('map.notice')}
         </DemoNotice>
 
         <div className="map-layout">
           <SearchFilters
             id="map-query"
-            label="Search location"
+            label={t('map.search')}
             value={query}
-            placeholder="Search by stop name or district"
+            placeholder={t('map.placeholder')}
             onChange={setQuery}
             onClear={() => {
               setQuery('')
@@ -118,30 +118,30 @@ export function MapPage() {
             }}
           />
 
-          <aside className="map-sidebar" aria-label="Transport stops">
-            <div className="chip-row" role="group" aria-label="Transport type">
+          <aside className="map-sidebar" aria-label={t('map.stops')}>
+            <div className="chip-row" role="group" aria-label={t('map.type')}>
               <FilterChip
-                label="All"
+                label={t('map.all')}
                 pressed={category === 'all'}
                 onClick={() => setCategory('all')}
               />
               <FilterChip
-                label="Bus stops"
+                label={t('map.busStops')}
                 pressed={category === 'bus_station'}
                 onClick={() => setCategory('bus_station')}
               />
               <FilterChip
-                label="Railway stations"
+                label={t('map.stations')}
                 pressed={category === 'railway_station'}
                 onClick={() => setCategory('railway_station')}
               />
             </div>
-            {loading ? <LoadingState label="Loading demonstration stops" /> : null}
-            {error ? <FormError message={error} /> : null}
+            {loading ? <LoadingState label={t('map.loading')} /> : null}
+            {error ? <FormError message={tx(error)} /> : null}
             {!loading && !error && visibleStops.length === 0 ? (
               <EmptyState
-                title="No matching stops"
-                description="No demonstration stop matches that search or category."
+                title={t('map.emptyTitle')}
+                description={t('map.emptyText')}
                 icon={<MapPin size={22} aria-hidden="true" />}
               />
             ) : null}
@@ -160,12 +160,12 @@ export function MapPage() {
                         aria-hidden="true"
                       />
                       <span>
-                        <strong>{stop.name}</strong>
+                        <strong>{tx(stop.name)}</strong>
                         <small>
                           {stop.stopType === 'bus_station'
-                            ? transportLabels.bus
-                            : transportLabels.station}{' '}
-                          · {stop.district}
+                            ? tx(transportLabels.bus)
+                            : tx(transportLabels.station)}{' '}
+                          · {tx(stop.district)}
                         </small>
                       </span>
                     </button>
@@ -179,7 +179,7 @@ export function MapPage() {
             <div className="map-canvas">
               {error ? (
                 <p className="map-fallback" role="alert">
-                  The stop list could not be loaded. The map is still available.
+                  {t('map.listFallback')}
                 </p>
               ) : null}
               <TransportMap
@@ -189,25 +189,22 @@ export function MapPage() {
                 onSelect={setSelectedId}
               />
             </div>
-            <p className="result-note">{markerCount === 0 ? 'No map markers are available for the current filter.' : coordinateMessage}</p>
+            <p className="result-note">{markerCount === 0 ? t('map.noMarkers') : t('map.coordinate')}</p>
             <ul className="legend">
-              <li><span className="dot dot-bus" aria-hidden="true" /> Bus stop</li>
-              <li><span className="dot dot-station" aria-hidden="true" /> Railway station</li>
+              <li><span className="dot dot-bus" aria-hidden="true" /> {t('map.busLegend')}</li>
+              <li><span className="dot dot-station" aria-hidden="true" /> {t('map.stationLegend')}</li>
             </ul>
-            <p className="result-note">
-              Map data © OpenStreetMap contributors. Tiles are loaded while you
-              view the map. They are not downloaded for offline use.
-            </p>
+            <p className="result-note">{t('map.osm')}</p>
           </div>
 
           <aside className="details-panel" aria-live="polite">
-            <h2>Selected location</h2>
+            <h2>{t('map.selected')}</h2>
             {selected ? (
               <StopDetails stop={selected} services={services} />
             ) : (
               <EmptyState
-                title="No location selected"
-                description="Choose a demonstration bus stop or railway station to see its details."
+                title={t('map.noneTitle')}
+                description={t('map.noneText')}
               />
             )}
           </aside>
@@ -245,51 +242,52 @@ function StopDetails({
   stop: TransportStop
   services: TransportService[]
 }) {
+  const { t, tx } = useI18n()
   const position = displayPosition(stop)
 
   return (
     <div className="stop-details">
-      <p className="badge">{demoDataLabel}</p>
-      <h3>{stop.name}</h3>
+      <p className="badge">{tx(demoDataLabel)}</p>
+      <h3>{tx(stop.name)}</h3>
       <dl className="meta-list">
         <div>
-          <dt>Category</dt>
+          <dt>{t('map.category')}</dt>
           <dd>
-            {stop.stopType === 'bus_station' ? transportLabels.bus : transportLabels.station}
+            {stop.stopType === 'bus_station' ? tx(transportLabels.bus) : tx(transportLabels.station)}
           </dd>
         </div>
         <div>
-          <dt>District</dt>
-          <dd>{stop.district}</dd>
+          <dt>{t('map.district')}</dt>
+          <dd>{tx(stop.district)}</dd>
         </div>
         <div>
-          <dt>Data status</dt>
-          <dd>{stop.dataStatus}</dd>
+          <dt>{t('map.dataStatus')}</dt>
+          <dd>{tx(stop.dataStatus)}</dd>
         </div>
         <div>
-          <dt>Map marker</dt>
+          <dt>{t('map.marker')}</dt>
           <dd>
             {position
               ? position.approximate
-                ? 'Approximate demonstration position'
-                : 'Shown from supplied coordinates'
-              : 'Not shown'}
+                ? tx('Approximate demonstration position')
+                : tx('Shown from supplied coordinates')
+              : tx('Not shown')}
           </dd>
         </div>
       </dl>
-      <h3>Related demonstration services</h3>
+      <h3>{t('map.services')}</h3>
       {services.length === 0 ? (
-        <p>No demonstration service in the dataset lists this stop.</p>
+        <p>{t('map.noService')}</p>
       ) : (
         <ul className="report-links">
           {services.map((service) => (
             <li key={service.id}>
-              {service.transportMode === 'bus' ? 'Bus' : 'Train'} · {service.serviceName}
+              {service.transportMode === 'bus' ? t('search.bus') : t('search.train')} · {tx(service.serviceName)}
             </li>
           ))}
         </ul>
       )}
-      <p>These are demonstration records. They are not a live map location.</p>
+      <p>{t('map.notLive')}</p>
     </div>
   )
 }

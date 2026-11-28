@@ -81,7 +81,7 @@ function buildDocuments() {
     documents.push({
       id: `route:${route.id}`,
       title: route.name,
-      text: `${route.mode} corridor name ${route.name}, from ${route.from} to ${route.to}, via ${via}. Distance, duration, operator, and timetable are not stored.`,
+      text: `${route.mode} corridor ${route.name}, from ${route.from} to ${route.to}, via ${via}. Demonstration search stops: ${route.searchStopIds.fromId} to ${route.searchStopIds.toId}. ${route.searchNote ?? 'Times are demonstration data, not an official timetable.'}`,
     })
   }
 

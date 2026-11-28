@@ -14,9 +14,19 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? ''
 
 export const usingSupabase = Boolean(supabaseUrl && supabaseKey)
 
-export const activeReportStore = usingSupabase
-  ? createSupabaseReportStore()
-  : createReportStore()
+let store = usingSupabase ? createSupabaseReportStore() : createReportStore()
+
+export const activeReportStore = {
+  readAll() {
+    return store.readAll()
+  },
+  add(fields) {
+    return store.add(fields)
+  },
+  insertExisting(report) {
+    return store.insertExisting(report)
+  },
+}
 
 export async function prepareReportDatabase() {
   if (!usingSupabase) {
@@ -27,17 +37,18 @@ export async function prepareReportDatabase() {
   }
 
   try {
-    const remoteReports = await activeReportStore.readAll()
+    const remoteReports = await store.readAll()
     if (remoteReports.length === 0) {
       const localReports = await createReportStore().readAll()
       for (const report of [...localReports].reverse()) {
-        await activeReportStore.insertExisting(report)
+        await store.insertExisting(report)
       }
     }
     console.log('Passenger reports are stored in Supabase.')
   } catch {
+    store = createReportStore()
     console.error(
-      'Supabase is configured, but passenger reports could not be reached. Run server/supabase/schema.sql in the Supabase SQL editor.',
+      'Supabase is configured, but passenger reports could not be reached. Reports are saved locally so the page still works. Run server/supabase/schema.sql in the Supabase SQL editor to use Supabase.',
     )
   }
 }

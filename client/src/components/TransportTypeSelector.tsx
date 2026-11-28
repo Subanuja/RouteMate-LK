@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useI18n } from '../i18n/LanguageProvider'
 import type { TransportMode } from '../types'
 
 type TransportTypeSelectorProps = {
@@ -6,21 +7,22 @@ type TransportTypeSelectorProps = {
   onChange: (value: TransportMode) => void
 }
 
-const modes: { value: TransportMode; label: string }[] = [
-  { value: 'bus', label: 'Bus' },
-  { value: 'train', label: 'Train' },
-  { value: 'both', label: 'Both' },
+const modes: { value: TransportMode; label: 'search.bus' | 'search.train' | 'search.both' }[] = [
+  { value: 'bus', label: 'search.bus' },
+  { value: 'train', label: 'search.train' },
+  { value: 'both', label: 'search.both' },
 ]
 
 export function TransportTypeSelector({
   value,
   onChange,
 }: TransportTypeSelectorProps) {
+  const { t } = useI18n()
   const name = useId()
 
   return (
     <fieldset className="mode-picker">
-      <legend>Transport type</legend>
+      <legend>{t('search.transport')}</legend>
       <div className="mode-options">
         {modes.map((option) => (
           <label key={option.value}>
@@ -31,7 +33,7 @@ export function TransportTypeSelector({
               checked={value === option.value}
               onChange={() => onChange(option.value)}
             />
-            {option.label}
+            {t(option.label)}
           </label>
         ))}
       </div>

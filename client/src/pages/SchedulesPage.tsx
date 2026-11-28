@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader'
 import { ScheduleCard } from '../components/ScheduleCard'
 import { SearchFilters } from '../components/SearchFilters'
 import { demoDataLabel } from '../data/labels'
+import { useI18n } from '../i18n/LanguageProvider'
 import { ApiError } from '../services/api'
 import { getSchedules } from '../services/transportService'
 import type { ScheduleSample } from '../types'
@@ -28,6 +29,7 @@ function toScheduleCard(record: ScheduleRecord): ScheduleSample {
 }
 
 export function SchedulesPage() {
+  const { t, tx } = useI18n()
   const [mode, setMode] = useState<ScheduleMode>('bus')
   const [query, setQuery] = useState('')
   const [route, setRoute] = useState('all')
@@ -83,9 +85,13 @@ export function SchedulesPage() {
     if (!needle) return true
     return (
       entry.stopName.toLowerCase().includes(needle) ||
+      tx(entry.stopName).toLowerCase().includes(needle) ||
       entry.routeName.toLowerCase().includes(needle) ||
+      tx(entry.routeName).toLowerCase().includes(needle) ||
       entry.serviceName.toLowerCase().includes(needle) ||
-      entry.towardStopName.toLowerCase().includes(needle)
+      tx(entry.serviceName).toLowerCase().includes(needle) ||
+      entry.towardStopName.toLowerCase().includes(needle) ||
+      tx(entry.towardStopName).toLowerCase().includes(needle)
     )
   })
 
@@ -94,16 +100,15 @@ export function SchedulesPage() {
       <div className="section-inner stack">
         <PageHeader
           tone="schedules"
-          eyebrow="Your Travel Schedule, Made Simple."
-          title="Bus & Train Schedules"
-          description="Explore available transport schedules and plan your next trip. These entries are demonstration data, not a confirmed timetable."
+          eyebrow={t('schedules.eyebrow')}
+          title={t('schedules.title')}
+          description={t('schedules.description')}
         />
         <DemoNotice>
-          {demoDataLabel}. Departures on this page come from the demonstration
-          dataset, not a verified timetable.
+          {tx(demoDataLabel)}. {t('schedules.notice')}
         </DemoNotice>
 
-        <div className="tablist" role="tablist" aria-label="Schedule type">
+        <div className="tablist" role="tablist" aria-label={t('schedules.type')}>
           <button
             type="button"
             role="tab"
@@ -114,7 +119,7 @@ export function SchedulesPage() {
             onClick={() => selectMode('bus')}
           >
             <Bus size={18} aria-hidden="true" />
-            Bus schedules
+            {t('schedules.bus')}
           </button>
           <button
             type="button"
@@ -126,29 +131,29 @@ export function SchedulesPage() {
             onClick={() => selectMode('train')}
           >
             <TrainFront size={18} aria-hidden="true" />
-            Train schedules
+            {t('schedules.train')}
           </button>
         </div>
 
         <SearchFilters
           id="schedule-query"
-          label="Search by stop or station"
+          label={t('schedules.search')}
           value={query}
-          placeholder="Try Colombo Fort, Kandy, Galle, or Ella"
+          placeholder={t('schedules.placeholder')}
           onChange={setQuery}
           onClear={clearSearch}
         >
           <div className="field">
-            <label htmlFor="schedule-route">Route</label>
+            <label htmlFor="schedule-route">{t('schedules.route')}</label>
             <select
               id="schedule-route"
               value={route}
               onChange={(event) => setRoute(event.target.value)}
             >
-              <option value="all">All demonstration routes</option>
+              <option value="all">{t('schedules.allRoutes')}</option>
               {routeOptions.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {tx(option)}
                 </option>
               ))}
             </select>
@@ -161,28 +166,30 @@ export function SchedulesPage() {
           aria-labelledby={mode === 'bus' ? 'bus-tab' : 'train-tab'}
           className={mode === 'bus' ? 'stack schedule-panel is-bus' : 'stack schedule-panel is-train'}
         >
-          {loading ? <LoadingState label="Loading demonstration schedules" /> : null}
-          {error ? <FormError message={error} /> : null}
+          {loading ? <LoadingState label={t('schedules.loading')} /> : null}
+          {error ? <FormError message={tx(error)} /> : null}
           {!loading && !error && results.length === 0 ? (
             <EmptyState
-              title="No demonstration entries"
-              description="Nothing in the demonstration dataset matches that stop, station, or route."
+              title={t('schedules.emptyTitle')}
+              description={t('schedules.emptyText')}
             />
           ) : null}
           {!loading && !error && results.length > 0 ? (
             <section aria-labelledby="schedule-results">
               <h2 id="schedule-results" className="results-title">
-                {results.length} demonstration{' '}
-                {results.length === 1 ? 'entry' : 'entries'}
+                {t('schedules.count', {
+                  count: results.length,
+                  entries: results.length === 1 ? t('schedules.entry') : t('schedules.entries'),
+                })}
               </h2>
               <div className="schedule-list">
                 <p className="schedule-head">
-                  <span>Route</span>
-                  <span>Stop</span>
-                  <span>Toward</span>
-                  <span>Time</span>
-                  <span>Type</span>
-                  <span>Data</span>
+                  <span>{t('schedules.route')}</span>
+                  <span>{t('schedules.stop')}</span>
+                  <span>{t('schedules.toward')}</span>
+                  <span>{t('schedules.time')}</span>
+                  <span>{t('schedules.kind')}</span>
+                  <span>{t('schedules.data')}</span>
                 </p>
                 {results.map((entry) => (
                   <ScheduleCard key={entry.id} entry={toScheduleCard(entry)} />

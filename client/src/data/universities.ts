@@ -28,6 +28,84 @@ export type UniversityRecord = {
   connection: UniversityConnection
 }
 
+export type UniversityDemo = {
+  from: string
+  to: string
+  fromId: string
+  toId: string
+  mode: 'bus' | 'train' | 'both'
+}
+
+const colomboKandy: UniversityDemo = {
+  from: 'Colombo Fort',
+  to: 'Kandy',
+  fromId: 'colombo-fort',
+  toId: 'kandy',
+  mode: 'both',
+}
+const coast: UniversityDemo = {
+  from: 'Colombo Fort',
+  to: 'Galle',
+  fromId: 'colombo-fort',
+  toId: 'galle',
+  mode: 'train',
+}
+const hill: UniversityDemo = {
+  from: 'Kandy',
+  to: 'Ella',
+  fromId: 'kandy',
+  toId: 'ella',
+  mode: 'train',
+}
+const north: UniversityDemo = {
+  from: 'Anuradhapura',
+  to: 'Jaffna',
+  fromId: 'anuradhapura',
+  toId: 'jaffna',
+  mode: 'train',
+}
+const east: UniversityDemo = {
+  from: 'Polonnaruwa',
+  to: 'Batticaloa',
+  fromId: 'polonnaruwa',
+  toId: 'batticaloa',
+  mode: 'bus',
+}
+
+const universityDemos: Record<string, UniversityDemo> = {
+  uoc: colomboKandy,
+  uom: coast,
+  usj: colomboKandy,
+  uok: colomboKandy,
+  uop: hill,
+  uoj: north,
+  seusl: east,
+  eusl: east,
+  rjt: north,
+  susl: hill,
+  wyb: {
+    from: 'Colombo Fort',
+    to: 'Kurunegala',
+    fromId: 'colombo-fort',
+    toId: 'kurunegala',
+    mode: 'bus',
+  },
+  uwu: {
+    from: 'Kandy',
+    to: 'Badulla',
+    fromId: 'kandy',
+    toId: 'badulla',
+    mode: 'train',
+  },
+  uov: north,
+  ousl: colomboKandy,
+  bpu: coast,
+}
+
+export function universityDemo(id: string): UniversityDemo {
+  return universityDemos[id] ?? colomboKandy
+}
+
 export const universities: UniversityRecord[] = [
   {
     id: 'uoc',

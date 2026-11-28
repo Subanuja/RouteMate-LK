@@ -4,6 +4,7 @@ import { FormError } from './FormError'
 import { ApiError } from '../services/api'
 import { submitReport, type ReportDraft, type ReportType } from '../services/reportService'
 import { getServices, getStops } from '../services/transportService'
+import { useI18n } from '../i18n/LanguageProvider'
 import type { TransportService, TransportStop } from '../types/transport'
 
 const reportTypes: { value: ReportType; label: string }[] = [
@@ -27,6 +28,7 @@ type ReportFormProps = {
 }
 
 export function ReportForm({ onSubmitted }: ReportFormProps) {
+  const { t, tx } = useI18n()
   const [draft, setDraft] = useState<ReportDraft>(emptyDraft)
   const [stops, setStops] = useState<TransportStop[]>([])
   const [services, setServices] = useState<TransportService[]>([])
@@ -90,7 +92,7 @@ export function ReportForm({ onSubmitted }: ReportFormProps) {
   return (
     <form className="report-form" onSubmit={(event) => void handleSubmit(event)}>
       <div className="field">
-        <label htmlFor="report-mode">Transport mode</label>
+        <label htmlFor="report-mode">{t('alerts.mode')}</label>
         <select
           id="report-mode"
           value={draft.transportMode}
@@ -102,12 +104,12 @@ export function ReportForm({ onSubmitted }: ReportFormProps) {
             })
           }
         >
-          <option value="bus">Bus</option>
-          <option value="train">Train</option>
+          <option value="bus">{t('search.bus')}</option>
+          <option value="train">{t('search.train')}</option>
         </select>
       </div>
       <div className="field">
-        <label htmlFor="report-type">Report type</label>
+        <label htmlFor="report-type">{t('alerts.typeGroup')}</label>
         <select
           id="report-type"
           value={draft.reportType}
@@ -116,61 +118,79 @@ export function ReportForm({ onSubmitted }: ReportFormProps) {
         >
           {reportTypes.map((type) => (
             <option key={type.value} value={type.value}>
-              {type.label}
+              {tx(type.label)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="report-service">Transport service</label>
+        <label htmlFor="report-service">{t('alerts.service')}</label>
         <select
           id="report-service"
           value={draft.serviceId}
           disabled={submitting}
           onChange={(event) => update({ serviceId: event.target.value })}
         >
-          <option value="">No service selected</option>
+          <option value="">{tx('No service selected')}</option>
           {services.map((service) => (
             <option key={service.id} value={service.id}>
-              {service.serviceName}
+              {tx(service.serviceName)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="report-stop">Transport stop</label>
+        <label htmlFor="report-stop">{t('alerts.stop')}</label>
         <select
           id="report-stop"
           value={draft.stopId}
           disabled={submitting}
           onChange={(event) => update({ stopId: event.target.value })}
         >
-          <option value="">No stop selected</option>
+          <option value="">{tx('No stop selected')}</option>
           {stops.map((stop) => (
             <option key={stop.id} value={stop.id}>
-              {stop.name} · {stop.district}
+              {tx(stop.name)} · {tx(stop.district)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="report-description">Description</label>
+        <label htmlFor="report-description">{t('alerts.descriptionLabel')}</label>
         <textarea
           id="report-description"
           rows={3}
           maxLength={240}
           value={draft.description}
           disabled={submitting}
-          placeholder="Optional short note"
+          placeholder={t('alerts.note')}
           onChange={(event) => update({ description: event.target.value })}
         />
         <p className="char-count">{draft.description.length} / 240</p>
       </div>
-      {error ? <FormError message={error} /> : null}
-      {success ? <p className="form-success">{success}</p> : null}
-      <Button type="submit" disabled={submitting}>
-        {submitting ? 'Submitting…' : 'Submit report'}
-      </Button>
+      {error ? <FormError message={tx(error)} /> : null}
+      {success ? <p className="form-success">{tx(success)}</p> : null}
+      <div className="report-actions">
+        <Button type="submit" disabled={submitting}>
+          {submitting ? t('alerts.submitting') : t('alerts.submit')}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={submitting}
+          onClick={() =>
+            update({
+              transportMode: 'bus',
+              reportType: 'DELAY',
+              serviceId: 'bus-colombo-kandy-0645',
+              stopId: 'colombo-fort',
+              description: t('alerts.exampleText'),
+            })
+          }
+        >
+          {t('alerts.example')}
+        </Button>
+      </div>
     </form>
   )
 }

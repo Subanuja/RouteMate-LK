@@ -1,3 +1,4 @@
+import { LanguageProvider } from './i18n/LanguageProvider'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AlertsPage } from './pages/AlertsPage'
@@ -12,7 +13,8 @@ import { UniversitiesPage } from './pages/UniversitiesPage'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
@@ -26,6 +28,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </LanguageProvider>
   )
 }

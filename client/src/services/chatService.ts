@@ -1,9 +1,11 @@
 import type { PlannedJourney } from '../types/transport'
+import type { LanguageCode } from '../types'
 import { postJson } from './api'
 
 export type ChatRequest = {
   message: string
   previousInteractionId: string | null
+  language: LanguageCode
 }
 
 export type ChatReply = {

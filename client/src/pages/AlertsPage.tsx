@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { AlertCard } from '../components/AlertCard'
 import { DemoNotice } from '../components/DemoNotice'
 import { EmptyState } from '../components/EmptyState'
 import { FormError } from '../components/FormError'
@@ -8,7 +7,6 @@ import { PageHeader } from '../components/PageHeader'
 import { PassengerReportCard } from '../components/PassengerReportCard'
 import { ReportForm } from '../components/ReportForm'
 import { Button } from '../components/Button'
-import { demoAlerts } from '../data/demoAlerts'
 import { ApiError } from '../services/api'
 import {
   getReports,
@@ -17,14 +15,16 @@ import {
   type ReportType,
 } from '../services/reportService'
 import { getServices, getStops } from '../services/transportService'
+import { useI18n } from '../i18n/LanguageProvider'
+import type { MessageKey } from '../i18n/messages'
 
 type ModeFilter = 'all' | ReportMode
 type TypeFilter = 'all' | ReportType
 
-const modeFilters: { value: ModeFilter; label: string }[] = [
-  { value: 'all', label: 'All reports' },
-  { value: 'bus', label: 'Bus' },
-  { value: 'train', label: 'Train' },
+const modeFilters: { value: ModeFilter; label: MessageKey }[] = [
+  { value: 'all', label: 'alerts.allReports' },
+  { value: 'bus', label: 'search.bus' },
+  { value: 'train', label: 'search.train' },
 ]
 
 const typeFilters: { value: TypeFilter; label: string }[] = [
@@ -37,6 +37,7 @@ const typeFilters: { value: TypeFilter; label: string }[] = [
 ]
 
 export function AlertsPage() {
+  const { t, tx } = useI18n()
   const [mode, setMode] = useState<ModeFilter>('all')
   const [reportType, setReportType] = useState<TypeFilter>('all')
   const [reports, setReports] = useState<PassengerReport[]>([])
@@ -88,14 +89,11 @@ export function AlertsPage() {
       <div className="section-inner stack">
         <PageHeader
           tone="alerts"
-          eyebrow="Stay Informed. Travel Confidently."
-          title="Transport Alerts & Reports"
-          description="Stay informed about reported transport disruptions and share travel updates. Passenger reports stay pending until a future review process exists."
+          eyebrow={t('alerts.eyebrow')}
+          title={t('alerts.title')}
+          description={t('alerts.description')}
         />
-        <DemoNotice>
-          Passenger reports are community-submitted information and may not be
-          independently verified.
-        </DemoNotice>
+        <DemoNotice>{t('alerts.notice')}</DemoNotice>
         <div className="report-actions">
           <Button
             type="button"
@@ -103,7 +101,7 @@ export function AlertsPage() {
             ariaControls="report-form-panel"
             onClick={() => setFormOpen((open) => !open)}
           >
-            {formOpen ? 'Hide report form' : 'Report Issue'}
+            {formOpen ? t('alerts.hide') : t('alerts.report')}
           </Button>
         </div>
         {formOpen ? (
@@ -116,7 +114,7 @@ export function AlertsPage() {
           </div>
         ) : null}
 
-        <div className="chip-row" role="group" aria-label="Transport mode">
+        <div className="chip-row" role="group" aria-label={t('alerts.mode')}>
           {modeFilters.map((item) => (
             <button
               key={item.value}
@@ -125,11 +123,11 @@ export function AlertsPage() {
               aria-pressed={mode === item.value}
               onClick={() => setMode(item.value)}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
-        <div className="chip-row" role="group" aria-label="Report type">
+        <div className="chip-row" role="group" aria-label={t('alerts.typeGroup')}>
           {typeFilters.map((item) => (
             <button
               key={item.value}
@@ -138,31 +136,31 @@ export function AlertsPage() {
               aria-pressed={reportType === item.value}
               onClick={() => setReportType(item.value)}
             >
-              {item.label}
+              {item.value === 'all' ? t('alerts.allTypes') : tx(item.label)}
             </button>
           ))}
         </div>
 
         {!loading && !error ? (
-          <section className="summary-grid" aria-label="Report counts in this list">
+          <section className="summary-grid" aria-label={t('alerts.counts')}>
             <article className="summary-card">
-              <p>In this list</p>
+              <p>{t('alerts.inList')}</p>
               <strong>{reports.length}</strong>
             </article>
             <article className="summary-card summary-pending">
-              <p>Pending review</p>
+              <p>{t('alerts.pending')}</p>
               <strong>{reports.filter((report) => report.status === 'PENDING_REVIEW').length}</strong>
             </article>
             <article className="summary-card summary-verified">
-              <p>Verified</p>
+              <p>{t('alerts.verified')}</p>
               <strong>{reports.filter((report) => report.status !== 'PENDING_REVIEW').length}</strong>
             </article>
             <article className="summary-card summary-bus">
-              <p>Bus reports</p>
+              <p>{t('alerts.busReports')}</p>
               <strong>{reports.filter((report) => report.transportMode === 'bus').length}</strong>
             </article>
             <article className="summary-card summary-train">
-              <p>Train reports</p>
+              <p>{t('alerts.trainReports')}</p>
               <strong>{reports.filter((report) => report.transportMode === 'train').length}</strong>
             </article>
           </section>
@@ -170,14 +168,19 @@ export function AlertsPage() {
 
         <section className="stack" aria-labelledby="report-list-heading">
           <h2 id="report-list-heading" className="results-title">
-            {loading ? 'Loading reports' : `${reports.length} passenger ${reports.length === 1 ? 'report' : 'reports'}`}
+            {loading
+              ? t('alerts.loadingTitle')
+              : t('alerts.count', {
+                  count: reports.length,
+                  reports: reports.length === 1 ? t('alerts.reportWord') : t('alerts.reportsWord'),
+                })}
           </h2>
-          {loading ? <LoadingState label="Loading passenger reports" /> : null}
-          {error ? <FormError message={error} /> : null}
+          {loading ? <LoadingState label={t('alerts.loading')} /> : null}
+          {error ? <FormError message={tx(error)} /> : null}
           {!loading && !error && reports.length === 0 ? (
             <EmptyState
-              title="No passenger reports"
-              description="No pending report matches these filters. Submitted reports will appear here newest first."
+              title={t('alerts.emptyTitle')}
+              description={t('alerts.emptyText')}
             />
           ) : null}
           {!loading && !error
@@ -187,29 +190,18 @@ export function AlertsPage() {
                   report={report}
                   serviceName={
                     report.serviceId
-                      ? names.services.get(report.serviceId) ?? 'Listed demonstration service'
-                      : 'No service selected'
+                      ? tx(names.services.get(report.serviceId) ?? 'Listed demonstration service')
+                      : tx('No service selected')
                   }
                   stopName={
                     report.stopId
-                      ? names.stops.get(report.stopId) ?? 'Listed demonstration stop'
-                      : 'No stop selected'
+                      ? tx(names.stops.get(report.stopId) ?? 'Listed demonstration stop')
+                      : tx('No stop selected')
                   }
                 />
               ))
             : null}
         </section>
-
-        <details className="sample-alerts">
-          <summary>Design examples, not real alerts</summary>
-          <p>
-            These cards show the earlier sample layout. They are not passenger
-            reports and they do not describe real delays.
-          </p>
-          {demoAlerts.map((alert) => (
-            <AlertCard key={alert.id} alert={alert} />
-          ))}
-        </details>
       </div>
     </div>
   )

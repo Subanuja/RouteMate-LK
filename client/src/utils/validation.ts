@@ -32,10 +32,6 @@ export function validateJourneySearch(
     errors.date = 'Travel date cannot be in the past.'
   }
 
-  if (!values.time) {
-    errors.time = 'Choose a departure time.'
-  }
-
   if (Object.keys(errors).length > 0) {
     errors.form = 'Please complete the highlighted fields before searching.'
   }

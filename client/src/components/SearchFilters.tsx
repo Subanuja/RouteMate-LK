@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useI18n } from '../i18n/LanguageProvider'
 
 type SearchFiltersProps = {
   id: string
@@ -19,6 +20,8 @@ export function SearchFilters({
   onClear,
   children,
 }: SearchFiltersProps) {
+  const { t } = useI18n()
+
   return (
     <form
       className="filter-bar"
@@ -38,7 +41,7 @@ export function SearchFilters({
       {onClear ? (
         <div className="filter-actions">
           <button className="btn btn-ghost" type="button" onClick={onClear}>
-            Clear search
+            {t('search.clear')}
           </button>
         </div>
       ) : null}

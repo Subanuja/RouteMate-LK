@@ -1,11 +1,7 @@
 import { Languages } from 'lucide-react'
 import { useId } from 'react'
+import { useI18n } from '../i18n/LanguageProvider'
 import type { LanguageCode } from '../types'
-
-type LanguageSelectorProps = {
-  value: LanguageCode
-  onChange: (language: LanguageCode) => void
-}
 
 const languages: { value: LanguageCode; label: string }[] = [
   { value: 'en', label: 'English' },
@@ -17,34 +13,29 @@ function isLanguageCode(value: string): value is LanguageCode {
   return value === 'en' || value === 'si' || value === 'ta'
 }
 
-export function LanguageSelector({ value, onChange }: LanguageSelectorProps) {
+export function LanguageSelector() {
+  const { language, setLanguage, t } = useI18n()
   const selectId = useId()
-  const helpId = useId()
 
   return (
     <div className="language-selector">
       <label htmlFor={selectId}>
         <Languages size={18} aria-hidden="true" />
-        <span>Language</span>
+        <span>{t('nav.language')}</span>
       </label>
       <select
         id={selectId}
-        value={value}
-        aria-describedby={helpId}
+        value={language}
         onChange={(event) => {
-          if (isLanguageCode(event.target.value)) onChange(event.target.value)
+          if (isLanguageCode(event.target.value)) setLanguage(event.target.value)
         }}
       >
-        {languages.map((language) => (
-          <option key={language.value} value={language.value}>
-            {language.label}
+        {languages.map((item) => (
+          <option key={item.value} value={item.value}>
+            {item.label}
           </option>
         ))}
       </select>
-      <span id={helpId} className="visually-hidden">
-        Sinhala and Tamil translations are not available yet. The pages stay in
-        English.
-      </span>
     </div>
   )
 }

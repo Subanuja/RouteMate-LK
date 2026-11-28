@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/LanguageProvider'
 
 type TransportCardProps = {
   title: string
@@ -18,6 +19,8 @@ export function TransportCard({
   image,
   imageAlt,
 }: TransportCardProps) {
+  const { t } = useI18n()
+
   return (
     <article className={image ? 'transport-card has-photo' : 'transport-card'}>
       {image ? <img className="transport-photo" src={image} alt={imageAlt ?? ''} /> : null}
@@ -30,7 +33,7 @@ export function TransportCard({
         <h3>{title}</h3>
         <p>{description}</p>
         <Link className="text-link" to={href}>
-          Open journey planner
+          {t('home.openPlanner')}
         </Link>
       </div>
     </article>

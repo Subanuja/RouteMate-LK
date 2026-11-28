@@ -215,4 +215,99 @@ export const transportServices = [
       { stopId: 'jaffna', arrivalTime: '13:30', departureTime: null },
     ],
   }),
+
+  // Extra demonstration services so every listed corridor can open a real result.
+  // These are still sample records, not an official timetable.
+  demoService({
+    id: 'bus-colombo-polonnaruwa-0600',
+    serviceName: 'Route 15 demonstration bus (Colombo Fort – Polonnaruwa)',
+    transportMode: 'bus',
+    routeName: 'Route 15 · Colombo Fort – Polonnaruwa',
+    stops: [
+      { stopId: 'colombo-fort', departureTime: '06:00', arrivalTime: null },
+      { stopId: 'kurunegala', arrivalTime: '07:30', departureTime: '07:40' },
+      { stopId: 'dambulla', arrivalTime: '09:00', departureTime: '09:10' },
+      { stopId: 'polonnaruwa', arrivalTime: '10:50', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-colombo-galle-0730',
+    serviceName: 'Route 2 demonstration bus (Colombo Fort – Galle)',
+    transportMode: 'bus',
+    routeName: 'Route 2 · Colombo Fort – Galle',
+    stops: [
+      { stopId: 'colombo-fort', departureTime: '07:30', arrivalTime: null },
+      { stopId: 'galle', arrivalTime: '10:15', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-galle-matara-1045',
+    serviceName: 'Route 2 demonstration bus (Galle – Matara)',
+    transportMode: 'bus',
+    routeName: 'Route 2 · Galle – Matara',
+    stops: [
+      { stopId: 'galle', departureTime: '10:45', arrivalTime: null },
+      { stopId: 'matara', arrivalTime: '11:40', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-colombo-anuradhapura-0500',
+    serviceName: 'Route 4 demonstration bus (Colombo Fort – Anuradhapura)',
+    transportMode: 'bus',
+    routeName: 'Route 4 · Colombo Fort – Anuradhapura',
+    stops: [
+      { stopId: 'colombo-fort', departureTime: '05:00', arrivalTime: null },
+      { stopId: 'anuradhapura', arrivalTime: '09:30', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-anuradhapura-jaffna-1000',
+    serviceName: 'Route 4 demonstration bus (Anuradhapura – Jaffna)',
+    transportMode: 'bus',
+    routeName: 'Route 4 · Anuradhapura – Jaffna',
+    stops: [
+      { stopId: 'anuradhapura', departureTime: '10:00', arrivalTime: null },
+      { stopId: 'jaffna', arrivalTime: '15:00', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-colombo-trincomalee-0545',
+    serviceName: 'Route 49 demonstration bus (Colombo Fort – Trincomalee)',
+    transportMode: 'bus',
+    routeName: 'Route 49 · Colombo Fort – Trincomalee',
+    stops: [
+      { stopId: 'colombo-fort', departureTime: '05:45', arrivalTime: null },
+      { stopId: 'trincomalee', arrivalTime: '11:30', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-polonnaruwa-batticaloa-1130',
+    serviceName: 'Route 49 demonstration bus (Polonnaruwa – Batticaloa)',
+    transportMode: 'bus',
+    routeName: 'Route 49 · Polonnaruwa – Batticaloa',
+    stops: [
+      { stopId: 'polonnaruwa', departureTime: '11:30', arrivalTime: null },
+      { stopId: 'batticaloa', arrivalTime: '14:00', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'bus-batticaloa-polonnaruwa-0700',
+    serviceName: 'Route 49 demonstration bus (Batticaloa – Polonnaruwa)',
+    transportMode: 'bus',
+    routeName: 'Route 49 · Batticaloa – Polonnaruwa',
+    stops: [
+      { stopId: 'batticaloa', departureTime: '07:00', arrivalTime: null },
+      { stopId: 'polonnaruwa', arrivalTime: '09:20', departureTime: null },
+    ],
+  }),
+  demoService({
+    id: 'train-ella-badulla-1620',
+    serviceName: 'Main Line demonstration train (Ella – Badulla)',
+    transportMode: 'train',
+    routeName: 'Main Line · Ella – Badulla',
+    stops: [
+      { stopId: 'ella', departureTime: '16:20', arrivalTime: null },
+      { stopId: 'badulla', arrivalTime: '17:15', departureTime: null },
+    ],
+  }),
 ]

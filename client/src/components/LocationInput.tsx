@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useI18n } from '../i18n/LanguageProvider'
 import type { TransportStop } from '../types/transport'
 
 type LocationInputProps = {
@@ -28,6 +29,7 @@ export function LocationInput({
   required = false,
   error,
 }: LocationInputProps) {
+  const { tx } = useI18n()
   const listId = useId()
   const errorId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -37,11 +39,10 @@ export function LocationInput({
   const matches = (suggestions ?? []).filter((stop) => {
     const needle = value.trim().toLowerCase()
     if (!needle) return true
-    return (
-      stop.name.toLowerCase().includes(needle) ||
-      stop.district.toLowerCase().includes(needle)
-    )
+    const names = [stop.name, tx(stop.name), stop.district, tx(stop.district)]
+    return names.some((name) => name.toLowerCase().includes(needle))
   })
+  const shownValue = (suggestions ?? []).some((stop) => stop.name === value) ? tx(value) : value
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -95,7 +96,7 @@ export function LocationInput({
         name={id}
         type="text"
         role="combobox"
-        value={value}
+        value={shownValue}
         placeholder={placeholder}
         required={required}
         autoComplete="off"
@@ -128,15 +129,15 @@ export function LocationInput({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(stop)}
               >
-                <strong>{stop.name}</strong>
-                <small>{stop.district}</small>
+                <strong>{tx(stop.name)}</strong>
+                <small>{tx(stop.district)}</small>
               </button>
             </li>
           ))}
         </ul>
       ) : null}
       {open && !loading && value.trim() && matches.length === 0 ? (
-        <p className="suggestion-empty">No matching stops. Choose a name from the list.</p>
+        <p className="suggestion-empty">{tx('No matching stops. Choose a name from the list.')}</p>
       ) : null}
       {error ? (
         <p id={errorId} className="field-error">

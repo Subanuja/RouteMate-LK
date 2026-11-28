@@ -246,6 +246,15 @@ describe('journey planner', () => {
     )
   })
 
+  it('accepts a search when the departure time is left empty', () => {
+    const result = search({ departureTime: '' })
+
+    assert.equal(result.ok, true)
+    assert.ok(result.journeys.length > 0)
+    const departures = result.journeys.map((journey) => journey.departureTime)
+    assert.equal(departures.includes('05:00'), true)
+  })
+
   it('TEST 11 – excludes services that leave before the requested departure time', () => {
     const result = search({
       destinationStopId: 'kandy',

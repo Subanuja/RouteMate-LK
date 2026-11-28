@@ -13,6 +13,7 @@ import {
 } from './conversation.js'
 import { executeSearchTransportJourneys } from './journeyTool.js'
 import { findUniversityFocus, retrieveKnowledge } from './knowledgeBase.js'
+import { toEnglishQuery, translateAssistantReply } from './replyLanguage.js'
 
 function describeJourney(journey, index) {
   const first = journey.legs[0]
@@ -93,7 +94,15 @@ function universityReply(session, university) {
   return null
 }
 
-export function localPlannerReply(message, session = openSession(null)) {
+export function localPlannerReply(message, session = null, language = 'en') {
+  const result = buildLocalReply(toEnglishQuery(message), session ?? openSession(null))
+  return {
+    ...result,
+    reply: translateAssistantReply(result.reply, language),
+  }
+}
+
+function buildLocalReply(message, session) {
   updateTravelSlots(message, session)
   const namedUniversity = findUniversityFocus(message)
   const refersBack = /\b(there|that place|that university)\b/i.test(message)

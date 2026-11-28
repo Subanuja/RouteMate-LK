@@ -1,18 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DemoNotice } from '../components/DemoNotice'
 import { PageHeader } from '../components/PageHeader'
 import { routeDirectory } from '../data/routeDirectory'
 import { sriLankaLocations } from '../data/sriLankaLocations'
+import { useI18n } from '../i18n/LanguageProvider'
 import { todayIsoDate } from '../utils/dates'
 import { journeyPlannerPath } from '../utils/journeySearch'
 
 export function RoutesPage() {
+  const { t, tx } = useI18n()
   const [params] = useSearchParams()
   const initialMode = params.get('mode') === 'train' ? 'train' : params.get('mode') === 'bus' ? 'bus' : 'all'
   const [mode, setMode] = useState<'all' | 'bus' | 'train'>(initialMode)
   const [query, setQuery] = useState('')
   const [province, setProvince] = useState('all')
+
+  useEffect(() => {
+    const next = params.get('mode')
+    if (next === 'bus' || next === 'train') setMode(next)
+    else setMode('all')
+  }, [params])
 
   const provinces = useMemo(
     () => [...new Set(sriLankaLocations.map((place) => place.province))],
@@ -25,7 +33,7 @@ export function RoutesPage() {
 
   const routes = routeDirectory.filter((route) => {
     const matchesMode = mode === 'all' || route.mode === mode
-    const haystack = `${route.name} ${route.from} ${route.to} ${route.via.join(' ')}`.toLowerCase()
+    const haystack = `${route.name} ${tx(route.name)} ${route.from} ${tx(route.from)} ${route.to} ${tx(route.to)} ${route.via.join(' ')} ${route.via.map((place) => tx(place)).join(' ')}`.toLowerCase()
     return matchesMode && haystack.includes(query.trim().toLowerCase())
   })
 
@@ -34,15 +42,13 @@ export function RoutesPage() {
       <div className="section-inner stack">
         <PageHeader
           tone="schedules"
-          eyebrow="Route index"
-          title="Bus and train corridors"
-          description="These are route names for discovery. Distance, duration, operator, and departure times are left empty until a verified source is added."
+          eyebrow={t('routes.eyebrow')}
+          title={t('routes.title')}
+          description={t('routes.description')}
         />
-        <DemoNotice>
-          A search button appears only when both ends already exist in the demonstration timetable. Otherwise this page does not invent a journey.
-        </DemoNotice>
+        <DemoNotice>{t('routes.notice')}</DemoNotice>
 
-        <div className="tablist" role="tablist" aria-label="Corridor type">
+        <div className="tablist" role="tablist" aria-label={t('routes.type')}>
           {(['all', 'bus', 'train'] as const).map((item) => (
             <button
               key={item}
@@ -52,55 +58,51 @@ export function RoutesPage() {
               className={mode === item ? 'is-selected' : ''}
               onClick={() => setMode(item)}
             >
-              {item === 'all' ? 'All corridors' : item === 'bus' ? 'Bus names' : 'Train names'}
+              {item === 'all' ? t('routes.all') : item === 'bus' ? t('routes.bus') : t('routes.train')}
             </button>
           ))}
         </div>
 
         <label className="field">
-          <span className="field-label">Search a place or corridor</span>
+          <span className="field-label">{t('routes.search')}</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try Kandy, Jaffna, or Coast Line"
+            placeholder={t('routes.placeholder')}
           />
         </label>
 
         <section className="stack" aria-labelledby="corridor-heading">
-          <h2 id="corridor-heading">{routes.length} named corridors</h2>
+          <h2 id="corridor-heading">{t('routes.count', { count: routes.length })}</h2>
           {routes.length === 0 ? (
-            <p className="directory-empty">No corridor matches that search.</p>
+            <p className="directory-empty">{t('routes.empty')}</p>
           ) : (
             <div className="directory-grid">
               {routes.map((route) => (
                 <article key={route.id} className="directory-card">
-                  <p className={`mode-pill is-${route.mode}`}>{route.mode === 'bus' ? 'Bus' : 'Train'}</p>
-                  <h2>{route.name}</h2>
-                  <p>
-                    {route.from} to {route.to}
-                  </p>
+                  <p className={`mode-pill is-${route.mode}`}>{route.mode === 'bus' ? t('search.bus') : t('search.train')}</p>
+                  <h2>{tx(route.name)}</h2>
+                  <p>{t('routes.to', { from: tx(route.from), to: tx(route.to) })}</p>
                   <p className="directory-meta">
-                    {route.via.length > 0 ? `Via ${route.via.join(', ')}` : 'No intermediate names stored'}
+                    {route.via.length > 0
+                      ? t('routes.via', { places: route.via.map((place) => tx(place)).join(', ') })
+                      : t('routes.noVia')}
                   </p>
-                  <p className="directory-meta">No verified distance, duration, operator, or timetable.</p>
-                  {route.searchStopIds ? (
-                    <Link
-                      className="btn btn-secondary"
-                      to={journeyPlannerPath({
-                        from: route.from,
-                        to: route.to,
-                        fromStopId: route.searchStopIds.fromId,
-                        toStopId: route.searchStopIds.toId,
-                        date: todayIsoDate(),
-                        time: '06:00',
-                        mode: route.mode,
-                      })}
-                    >
-                      Search demonstration journeys
-                    </Link>
-                  ) : (
-                    <p className="connection-no">One end is not in the demonstration timetable, so no journey is offered.</p>
-                  )}
+                  <p className="directory-meta">{route.searchNote ? tx(route.searchNote) : t('routes.demoReady')}</p>
+                  <Link
+                    className="btn btn-secondary"
+                    to={journeyPlannerPath({
+                      from: route.searchStopIds.fromId === 'colombo-fort' ? 'Colombo Fort' : route.from,
+                      to: route.searchStopIds.toId === 'nanu-oya' ? 'Nanu Oya' : route.to,
+                      fromStopId: route.searchStopIds.fromId,
+                      toStopId: route.searchStopIds.toId,
+                      date: todayIsoDate(),
+                      time: '',
+                      mode: route.mode,
+                    })}
+                  >
+                    {t('routes.searchJourneys')}
+                  </Link>
                 </article>
               ))}
             </div>
@@ -108,17 +110,17 @@ export function RoutesPage() {
         </section>
 
         <section className="stack" aria-labelledby="places-directory-heading">
-          <h2 id="places-directory-heading">Places</h2>
+          <h2 id="places-directory-heading">{t('routes.places')}</h2>
           <p className="directory-meta">
-            {sriLankaLocations.length} city and town names. Map pins are not drawn for these places because coordinates are null.
+            {t('routes.placesNote', { count: sriLankaLocations.length })}
           </p>
           <label className="field">
-            <span className="field-label">Province</span>
+            <span className="field-label">{t('routes.province')}</span>
             <select value={province} onChange={(event) => setProvince(event.target.value)}>
-              <option value="all">All provinces</option>
+              <option value="all">{t('routes.allProvinces')}</option>
               {provinces.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {tx(item)}
                 </option>
               ))}
             </select>
@@ -126,10 +128,10 @@ export function RoutesPage() {
           <ul className="place-index">
             {places.map((place) => (
               <li key={place.id}>
-                <strong>{place.name}</strong>
+                <strong>{tx(place.name)}</strong>
                 <span>
-                  {place.district}, {place.province}
-                  {place.listedStopId ? ' · listed stop' : ' · no timetable stop'}
+                  {tx(place.district)}, {tx(place.province)}
+                  {place.listedStopId ? ` · ${t('routes.listed')}` : ` · ${t('routes.noStop')}`}
                 </span>
               </li>
             ))}

@@ -8,6 +8,7 @@ import { JourneySearchForm } from '../components/JourneySearchForm'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
 import { demoDataLabel } from '../data/labels'
+import { useI18n } from '../i18n/LanguageProvider'
 import { ApiError } from '../services/api'
 import { searchJourneys } from '../services/transportService'
 import type { JourneySample, JourneySearchValues } from '../types'
@@ -27,6 +28,7 @@ type ResultsState =
   | { status: 'error'; message: string }
 
 export function JourneyPlannerPage() {
+  const { t, tx } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryString = searchParams.toString()
   const valuesFromUrl = useMemo(
@@ -57,7 +59,7 @@ export function JourneyPlannerPage() {
     searchJourneys({
       originStopId: valuesFromUrl.fromStopId,
       destinationStopId: valuesFromUrl.toStopId,
-      departureTime: valuesFromUrl.time,
+      departureTime: valuesFromUrl.time || '00:00',
       transportMode: valuesFromUrl.mode,
       maxTransfers: 1,
       sortBy: 'FASTEST',
@@ -110,53 +112,62 @@ export function JourneyPlannerPage() {
       <div className="section-inner stack">
         <PageHeader
           tone="planner"
-          eyebrow="Find Your Route. Enjoy Your Journey."
-          title="Plan Your Journey"
-          description="Discover smarter ways to travel across Sri Lanka. Times below come from the demonstration dataset, not a live timetable."
+          eyebrow={t('planner.eyebrow')}
+          title={t('planner.title')}
+          description={t('planner.description')}
         />
         <div className="planner-search">
         <JourneySearchForm
           key={formKey || 'empty'}
-          submitLabel="Search Journey"
+          submitLabel={t('search.planner')}
           initialValues={valuesFromUrl}
           onSubmit={handleSearch}
           onClear={handleClear}
         />
         </div>
         <DemoNotice>
-          {demoDataLabel}. Schedules used by this search are demonstration
-          records. They are not live or officially verified.
+          {tx(demoDataLabel)}. {t('planner.notice')}
         </DemoNotice>
 
         {results.status === 'idle' ? (
           <EmptyState
-            title="Start a demonstration search"
-            description="Select a starting stop and destination, then choose a date and time. Calculated demonstration options will appear here."
+            title={t('planner.emptyTitle')}
+            description={t('planner.emptyText')}
           />
         ) : null}
 
         {results.status === 'loading' ? (
-          <LoadingState label="Searching demonstration journeys" />
+          <LoadingState label={t('planner.loading')} />
         ) : null}
 
         {results.status === 'error' ? (
-          <FormError message={results.message} />
+          <FormError message={tx(results.message)} />
         ) : null}
 
         {results.status === 'empty' ? (
           <EmptyState
-            title="No demonstration journeys"
-            description={results.message}
+            title={t('planner.noTitle')}
+            description={tx(results.message)}
           />
         ) : null}
 
         {results.status === 'success' ? (
           <section aria-labelledby="sample-journeys">
             <div className="section-heading">
-              <h2 id="sample-journeys">Journey options</h2>
+              <h2 id="sample-journeys">{t('planner.heading')}</h2>
               <p>
-                {`${results.journeys.length} calculated ${results.journeys.length === 1 ? 'option' : 'options'} for ${valuesFromUrl.from} to ${valuesFromUrl.to}. Ordered fastest first. ${results.disclaimer}`}
+                {t('planner.summary', {
+                  count: results.journeys.length,
+                  options:
+                    results.journeys.length === 1
+                      ? t('planner.option')
+                      : t('planner.options'),
+                  from: tx(valuesFromUrl.from),
+                  to: tx(valuesFromUrl.to),
+                  disclaimer: tx(results.disclaimer),
+                })}
               </p>
+              {valuesFromUrl.time ? null : <p className="result-note">{t('planner.noTime')}</p>}
             </div>
             <div className="stack">
               {results.journeys.map((journey, index) => (
@@ -171,8 +182,7 @@ export function JourneyPlannerPage() {
             </div>
             {selectedId ? (
               <p className="result-note" role="status">
-                You selected this demonstration option. Open View details to see
-                each leg and any transfer.
+                {t('planner.selectedNote')}
               </p>
             ) : null}
           </section>

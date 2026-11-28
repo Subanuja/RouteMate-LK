@@ -303,7 +303,7 @@ export function validateSearchRequest(searchRequest) {
     typeof searchRequest.destinationStopId === 'string'
       ? searchRequest.destinationStopId.trim()
       : ''
-  const departureTime =
+  let departureTime =
     typeof searchRequest.departureTime === 'string' ? searchRequest.departureTime.trim() : ''
   const transportMode = searchRequest.transportMode ?? 'both'
   const maxTransfers = searchRequest.maxTransfers ?? 1
@@ -329,7 +329,8 @@ export function validateSearchRequest(searchRequest) {
   }
 
   if (!departureTime) {
-    errors.push('A departure time is required.')
+    // An empty time means the passenger wants every demonstration departure that day.
+    departureTime = '00:00'
   } else if (parseTimeToMinutes(departureTime) == null) {
     errors.push('Departure time must use the HH:mm format, for example 06:30.')
   }

@@ -9,6 +9,7 @@ import { executeSearchTransportJourneys } from './journeyTool.js'
 import { conversationContext, isGeneralConversation } from './conversation.js'
 import { formatRetrievedKnowledge, retrieveKnowledge } from './knowledgeBase.js'
 import { localPlannerReply } from './localAssistant.js'
+import { translateAssistantReply } from './replyLanguage.js'
 
 export const MAX_TOOL_ROUNDS = 2
 export const GEMINI_TIMEOUT_MS = 15000
@@ -156,20 +157,39 @@ async function createInteractionReliable(ai, request) {
   }
 }
 
-function withPlannerCards(message, result) {
-  if (result.toolUsed) return result
-  const grounded = localPlannerReply(message)
-  if (!grounded.toolUsed) return result
+function instructionFor(language) {
+  if (language === 'si') {
+    return `${routeMateSystemInstruction}\n\nThe passenger selected Sinhala on the website. Write the entire reply in Sinhala.`
+  }
+  if (language === 'ta') {
+    return `${routeMateSystemInstruction}\n\nThe passenger selected Tamil on the website. Write the entire reply in Tamil.`
+  }
+  return routeMateSystemInstruction
+}
+
+function withPlannerCards(message, result, language = 'en') {
+  const localized = {
+    ...result,
+    disclaimer: result.disclaimer
+      ? translateAssistantReply(result.disclaimer, language)
+      : result.disclaimer,
+  }
+  if (localized.toolUsed) return localized
+  const grounded = localPlannerReply(message, null, language)
+  if (!grounded.toolUsed) return localized
   const note = grounded.journeys.length
     ? 'The journey cards below come from the demonstration planner. They are not a live timetable.'
     : 'The demonstration planner found no journey between those stops.'
   return {
-    ...result,
-    reply: `${result.reply}\n\n${note}`,
+    ...localized,
+    reply: `${localized.reply}\n\n${translateAssistantReply(note, language)}`,
     journeys: grounded.journeys,
     toolUsed: true,
     dataStatus: 'DEMO',
-    disclaimer: 'Demonstration schedules only. Not live or officially verified.',
+    disclaimer: translateAssistantReply(
+      'Demonstration schedules only. Not live or officially verified.',
+      language,
+    ),
   }
 }
 
@@ -223,6 +243,7 @@ export async function askRouteMate({
   previousInteractionId = null,
   client,
   session = null,
+  language = 'en',
 } = {}) {
   const config = readGeminiConfig()
   if (!config.configured) {
@@ -260,7 +281,7 @@ export async function askRouteMate({
       const request = {
         model: config.model,
         input,
-        system_instruction: routeMateSystemInstruction,
+        system_instruction: instructionFor(language),
         generation_config: {
           thinking_level: 'low',
           max_output_tokens: general ? 500 : 1200,
@@ -330,14 +351,18 @@ export async function askRouteMate({
   }
 
   const usedRecords = toolUsed || retrieved.length > 0
-  return withPlannerCards(message, {
-    reply,
-    interactionId: interaction.id,
-    journeys,
-    toolUsed,
-    dataStatus: usedRecords ? 'DEMO' : null,
-    disclaimer: usedRecords
-      ? 'RouteMate records are demonstration data, not a live timetable. General explanations may come from Gemini.'
-      : null,
-  })
+  return withPlannerCards(
+    message,
+    {
+      reply,
+      interactionId: interaction.id,
+      journeys,
+      toolUsed,
+      dataStatus: usedRecords ? 'DEMO' : null,
+      disclaimer: usedRecords
+        ? 'RouteMate records are demonstration data, not a live timetable. General explanations may come from Gemini.'
+        : null,
+    },
+    language,
+  )
 }

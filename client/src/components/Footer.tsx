@@ -1,18 +1,22 @@
 import { Route } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/LanguageProvider'
+import type { MessageKey } from '../i18n/messages'
 
-const links = [
-  { to: '/', label: 'Home' },
-  { to: '/journey-planner', label: 'Journey Planner' },
-  { to: '/schedules', label: 'Schedules' },
-  { to: '/routes', label: 'Routes' },
-  { to: '/universities', label: 'Universities' },
-  { to: '/map', label: 'Map' },
-  { to: '/alerts', label: 'Alerts' },
-  { to: '/assistant', label: 'AI Assistant' },
+const links: { to: string; label: MessageKey }[] = [
+  { to: '/', label: 'nav.home' },
+  { to: '/journey-planner', label: 'footer.planner' },
+  { to: '/schedules', label: 'nav.schedules' },
+  { to: '/routes', label: 'nav.routes' },
+  { to: '/universities', label: 'nav.universities' },
+  { to: '/map', label: 'nav.map' },
+  { to: '/alerts', label: 'nav.alerts' },
+  { to: '/assistant', label: 'nav.assistant' },
 ]
 
 export function Footer() {
+  const { t } = useI18n()
+
   return (
     <footer className="site-footer">
       <div className="footer-inner">
@@ -21,45 +25,34 @@ export function Footer() {
             <span className="brand-mark" aria-hidden="true">
               <Route size={18} />
             </span>
-            <span className="brand-name">RouteMate LK</span>
+            <span className="brand-name">{t('brand.title')}</span>
           </p>
-          <p>
-            Plan smarter. Travel easier. A journey planner for buses and trains
-            in Sri Lanka.
-          </p>
+          <p>{t('footer.tagline')}</p>
         </div>
 
-        <nav aria-label="Footer">
-          <h2>Explore</h2>
+        <nav aria-label={t('footer.nav')}>
+          <h2>{t('footer.explore')}</h2>
           <ul>
             {links.map((link) => (
               <li key={link.to}>
-                <Link to={link.to}>{link.label}</Link>
+                <Link to={link.to}>{t(link.label)}</Link>
               </li>
             ))}
           </ul>
         </nav>
 
         <div>
-          <h2>Contact</h2>
-          <p>Public contact details have not been added.</p>
+          <h2>{t('footer.contact')}</h2>
+          <p>{t('footer.contactEmpty')}</p>
         </div>
 
         <div>
-          <h2>Project</h2>
-          <p>
-            A hackathon project that helps passengers plan public transport in
-            Sri Lanka.
-          </p>
-          <p>
-            Journey search, the assistant, and an OpenStreetMap view are
-            connected. The map does not track vehicles in real time.
-          </p>
+          <h2>{t('footer.project')}</h2>
+          <p>{t('footer.projectBody')}</p>
+          <p>{t('footer.projectMap')}</p>
         </div>
       </div>
-      <p className="footer-note">
-        Schedules are demonstration data. The place and university lists are names only, with no surveyed coordinates. Passenger reports stay unverified.
-      </p>
+      <p className="footer-note">{t('footer.note')}</p>
     </footer>
   )
 }

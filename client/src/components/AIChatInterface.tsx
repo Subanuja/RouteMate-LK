@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { suggestedQuestions } from '../data/labels'
+import { useI18n } from '../i18n/LanguageProvider'
+import type { MessageKey } from '../i18n/messages'
 import { ApiError } from '../services/api'
 import { sendChatMessage } from '../services/chatService'
 import type { ChatMessageItem } from '../types'
@@ -9,7 +10,17 @@ import { ChatMessage } from './ChatMessage'
 import { EmptyState } from './EmptyState'
 import { JourneyCard } from './JourneyCard'
 
+const questionKeys: MessageKey[] = [
+  'assistant.q1',
+  'assistant.q2',
+  'assistant.q3',
+  'assistant.q4',
+  'assistant.q5',
+  'assistant.q6',
+]
+
 export function AIChatInterface() {
+  const { language, t, tx } = useI18n()
   const logRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
   const requestId = useRef(0)
@@ -52,6 +63,7 @@ export function AIChatInterface() {
       const data = await sendChatMessage({
         message: trimmed,
         previousInteractionId: interactionId,
+        language,
       })
       if (currentRequest !== requestId.current) return
       setInteractionId(data.interactionId)
@@ -91,27 +103,27 @@ export function AIChatInterface() {
 
   return (
     <div className="chat-layout">
-      <section className="chat-panel" aria-label="Chat">
+      <section className="chat-panel" aria-label={t('assistant.chat')}>
         <div className="chat-banner">
           <p>RouteMate AI</p>
-          <h2>Ask about a journey</h2>
+          <h2>{t('assistant.ask')}</h2>
         </div>
         <div className="chat-toolbar">
-          <p className="chat-toolbar-label">Conversation</p>
+          <p className="chat-toolbar-label">{t('assistant.conversation')}</p>
           <button
             className="btn btn-ghost"
             type="button"
             onClick={clearConversation}
             disabled={messages.length === 0 && !loading}
           >
-            Clear conversation
+            {t('assistant.clear')}
           </button>
         </div>
         <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-busy={loading}>
           {messages.length === 0 && !loading ? (
             <EmptyState
-              title="Hello! Welcome to RouteMate."
-              description="How can I help you today? You can talk naturally about a trip, a place, or a university. Demonstration times are not a live timetable, and live tracking is not available."
+              title={t('assistant.helloTitle')}
+              description={t('assistant.helloText')}
             />
           ) : null}
           {messages.map((message) => (
@@ -122,14 +134,14 @@ export function AIChatInterface() {
                     <JourneyCard key={journey.id} journey={journey} />
                   ))
                 : null}
-              {message.disclaimer ? <p className="chat-status">{message.disclaimer}</p> : null}
+              {message.disclaimer ? <p className="chat-status">{tx(message.disclaimer)}</p> : null}
             </div>
           ))}
-          {loading ? <p className="chat-status chat-thinking">RouteMate AI is thinking…</p> : null}
+          {loading ? <p className="chat-status chat-thinking">{t('assistant.thinking')}</p> : null}
         </div>
         <ChatInput
           value={draft}
-          error={error}
+          error={error ? tx(error) : ''}
           disabled={loading}
           onChange={(value) => {
             setDraft(value)
@@ -141,24 +153,24 @@ export function AIChatInterface() {
         />
         {retryText && !loading ? (
           <button className="btn btn-secondary" type="button" onClick={() => void deliver(retryText, false)}>
-            Try again
+            {t('assistant.retry')}
           </button>
         ) : null}
       </section>
 
-      <aside className="suggestions" aria-label="Suggested questions">
-        <h2>Suggested questions</h2>
+      <aside className="suggestions" aria-label={t('assistant.suggestions')}>
+        <h2>{t('assistant.suggestions')}</h2>
         <ul>
-          {suggestedQuestions.map((question) => (
+          {questionKeys.map((question) => (
             <li key={question}>
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => {
-                  void deliver(question, true)
+                  void deliver(t(question), true)
                 }}
               >
-                {question}
+                {t(question)}
               </button>
             </li>
           ))}

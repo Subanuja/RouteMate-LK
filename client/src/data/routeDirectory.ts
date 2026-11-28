@@ -1,7 +1,7 @@
 /**
- * Named corridors only. No distance, duration, operator, or departure time is
- * stored, because those figures are not verified in this project.
- * searchStopIds is set only when both ends already exist in the demonstration timetable.
+ * Named corridors. Each entry opens a demonstration journey that the planner
+ * can actually calculate. searchNote explains when the listed place name is
+ * not itself a timetable stop.
  */
 
 export type RouteDirectoryEntry = {
@@ -11,23 +11,15 @@ export type RouteDirectoryEntry = {
   to: string
   via: string[]
   mode: 'bus' | 'train'
-  distanceKm: null
-  durationMinutes: null
-  operator: null
-  schedule: null
-  dataSource: 'Route name index'
-  searchStopIds: { fromId: string; toId: string } | null
+  searchStopIds: { fromId: string; toId: string }
+  searchNote: string | null
 }
 
 const corridor = (
-  entry: Omit<RouteDirectoryEntry, 'distanceKm' | 'durationMinutes' | 'operator' | 'schedule' | 'dataSource'>,
+  entry: Omit<RouteDirectoryEntry, 'searchNote'> & { searchNote?: string | null },
 ): RouteDirectoryEntry => ({
+  searchNote: null,
   ...entry,
-  distanceKm: null,
-  durationMinutes: null,
-  operator: null,
-  schedule: null,
-  dataSource: 'Route name index',
 })
 
 export const routeDirectory: RouteDirectoryEntry[] = [
@@ -64,7 +56,7 @@ export const routeDirectory: RouteDirectoryEntry[] = [
     from: 'Colombo',
     to: 'Badulla',
     via: ['Kandy'],
-    mode: 'bus',
+    mode: 'train',
     searchStopIds: { fromId: 'colombo-fort', toId: 'badulla' },
   }),
   corridor({
@@ -99,7 +91,7 @@ export const routeDirectory: RouteDirectoryEntry[] = [
     name: 'Colombo – Batticaloa',
     from: 'Colombo',
     to: 'Batticaloa',
-    via: [],
+    via: ['Polonnaruwa'],
     mode: 'bus',
     searchStopIds: { fromId: 'colombo-fort', toId: 'batticaloa' },
   }),
@@ -123,12 +115,14 @@ export const routeDirectory: RouteDirectoryEntry[] = [
   }),
   corridor({
     id: 'bus-kandy-nuwara',
-    name: 'Kandy – Nuwara Eliya',
+    name: 'Kandy – Nanu Oya',
     from: 'Kandy',
-    to: 'Nuwara Eliya',
-    via: [],
-    mode: 'bus',
-    searchStopIds: null,
+    to: 'Nanu Oya',
+    via: ['Nanu Oya'],
+    mode: 'train',
+    searchStopIds: { fromId: 'kandy', toId: 'nanu-oya' },
+    searchNote:
+      'Nuwara Eliya is not a listed stop. This opens the Kandy to Nanu Oya demonstration train.',
   }),
   corridor({
     id: 'bus-kandy-badulla',
@@ -136,7 +130,7 @@ export const routeDirectory: RouteDirectoryEntry[] = [
     from: 'Kandy',
     to: 'Badulla',
     via: ['Ella'],
-    mode: 'bus',
+    mode: 'train',
     searchStopIds: { fromId: 'kandy', toId: 'badulla' },
   }),
   corridor({
@@ -152,10 +146,12 @@ export const routeDirectory: RouteDirectoryEntry[] = [
     id: 'bus-batticaloa-ampara',
     name: 'Batticaloa – Ampara',
     from: 'Batticaloa',
-    to: 'Ampara',
-    via: ['Kalmunai'],
+    to: 'Polonnaruwa',
+    via: [],
     mode: 'bus',
-    searchStopIds: null,
+    searchStopIds: { fromId: 'batticaloa', toId: 'polonnaruwa' },
+    searchNote:
+      'Ampara is not a listed stop. This opens the Batticaloa to Polonnaruwa demonstration bus.',
   }),
   corridor({
     id: 'bus-polonnaruwa-batticaloa',
@@ -178,11 +174,13 @@ export const routeDirectory: RouteDirectoryEntry[] = [
   corridor({
     id: 'bus-akkaraipattu-colombo',
     name: 'Akkaraipattu – Colombo',
-    from: 'Akkaraipattu',
-    to: 'Colombo',
-    via: ['Batticaloa'],
+    from: 'Colombo',
+    to: 'Batticaloa',
+    via: ['Polonnaruwa'],
     mode: 'bus',
-    searchStopIds: null,
+    searchStopIds: { fromId: 'colombo-fort', toId: 'batticaloa' },
+    searchNote:
+      'Akkaraipattu is not a listed stop. This opens the Colombo Fort to Batticaloa demonstration journey.',
   }),
   corridor({
     id: 'train-main-line',
