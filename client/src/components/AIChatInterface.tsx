@@ -1,124 +1,149 @@
-import { Send } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
-import { suggestedQuestions } from '../data/samples'
-import { Button } from './Button'
-import { LoadingState } from './LoadingState'
-
-type ChatMessage = {
-  id: number
-  role: 'user' | 'assistant'
-  text: string
-}
-
-const welcome: ChatMessage = {
-  id: 0,
-  role: 'assistant',
-  text: 'Hello. Ask a question to preview the chat. Replies on this page are sample messages, not guidance from the assistant.',
-}
+import { useEffect, useRef, useState } from 'react'
+import { suggestedQuestions } from '../data/labels'
+import { ApiError } from '../services/api'
+import { sendChatMessage } from '../services/chatService'
+import type { ChatMessageItem } from '../types'
+import { toJourneyCard } from '../utils/journeyResults'
+import { ChatInput } from './ChatInput'
+import { ChatMessage } from './ChatMessage'
+import { EmptyState } from './EmptyState'
+import { JourneyCard } from './JourneyCard'
 
 export function AIChatInterface() {
-  const inputId = useId()
-  const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
+  const requestId = useRef(0)
   const [draft, setDraft] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>([welcome])
+  const [error, setError] = useState('')
+  const [retryText, setRetryText] = useState('')
   const [loading, setLoading] = useState(false)
+  const [interactionId, setInteractionId] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ChatMessageItem[]>([])
 
   useEffect(() => {
     const log = logRef.current
     if (!log) return
     log.scrollTop = log.scrollHeight
-  }, [messages, loading])
+  }, [messages, loading, error])
 
-  useEffect(() => {
-    if (!loading) return
-    const timer = window.setTimeout(() => {
-      const reply: ChatMessage = {
-        id: nextId.current,
-        role: 'assistant',
-        text: 'Preview reply. RouteMate AI is not connected yet, so this is not travel advice. A later phase will answer questions like the one you sent.',
-      }
-      nextId.current += 1
-      setMessages((current) => [...current, reply])
-      setLoading(false)
-    }, 700)
-    return () => window.clearTimeout(timer)
-  }, [loading])
-
-  function sendMessage(text: string) {
+  async function deliver(text: string, addUserMessage: boolean) {
     const trimmed = text.trim()
     if (!trimmed || loading) return
-    const message: ChatMessage = {
-      id: nextId.current,
-      role: 'user',
-      text: trimmed,
+    if (trimmed.length > 1000) {
+      setError('Please keep the question under 1000 characters.')
+      return
     }
-    nextId.current += 1
-    setMessages((current) => [...current, message])
+
+    const currentRequest = requestId.current + 1
+    requestId.current = currentRequest
+    if (addUserMessage) {
+      setMessages((current) => [
+        ...current,
+        { id: nextId.current, role: 'user', text: trimmed },
+      ])
+      nextId.current += 1
+    }
     setDraft('')
+    setError('')
+    setRetryText('')
     setLoading(true)
-  }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    sendMessage(draft)
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      sendMessage(draft)
+    try {
+      const data = await sendChatMessage({
+        message: trimmed,
+        previousInteractionId: interactionId,
+      })
+      if (currentRequest !== requestId.current) return
+      setInteractionId(data.interactionId)
+      setMessages((current) => [
+        ...current,
+        {
+          id: nextId.current,
+          role: 'assistant',
+          text: data.reply,
+          journeys: data.journeys.map(toJourneyCard),
+          disclaimer: data.disclaimer,
+        },
+      ])
+      nextId.current += 1
+    } catch (caught) {
+      if (currentRequest !== requestId.current) return
+      setRetryText(trimmed)
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : 'The assistant could not reply. Please try again.',
+      )
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false)
     }
   }
 
-  function useQuestion(question: string) {
-    setDraft(question)
-    inputRef.current?.focus()
+  function clearConversation() {
+    requestId.current += 1
+    setMessages([])
+    setDraft('')
+    setError('')
+    setRetryText('')
+    setLoading(false)
+    setInteractionId(null)
   }
 
   return (
     <div className="chat-layout">
-      <section className="chat-panel" aria-label="Chat preview">
-        <div className="chat-log" ref={logRef} role="log" aria-live="polite">
-          {messages.map((message) => (
-            <article
-              key={message.id}
-              className={
-                message.role === 'user'
-                  ? 'chat-message is-user'
-                  : 'chat-message is-assistant'
-              }
-            >
-              <p className="chat-role">
-                {message.role === 'user' ? 'You' : 'RouteMate AI preview'}
-              </p>
-              <p>{message.text}</p>
-            </article>
-          ))}
-          {loading ? (
-            <LoadingState label="Preparing a preview reply" />
-          ) : null}
+      <section className="chat-panel" aria-label="Chat">
+        <div className="chat-toolbar">
+          <p className="chat-toolbar-label">Conversation</p>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={clearConversation}
+            disabled={messages.length === 0 && !loading}
+          >
+            Clear conversation
+          </button>
         </div>
-        <form className="composer" onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor={inputId}>Message</label>
-            <textarea
-              id={inputId}
-              ref={inputRef}
-              rows={3}
-              value={draft}
-              placeholder="Ask about a bus or train journey"
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={handleKeyDown}
+        <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-busy={loading}>
+          {messages.length === 0 && !loading ? (
+            <EmptyState
+              title="No messages yet"
+              description="Type a question or choose a suggested question. Route questions use the demonstration journey engine."
             />
-          </div>
-          <Button type="submit" disabled={!draft.trim() || loading}>
-            <Send size={18} aria-hidden="true" />
-            Send
-          </Button>
-        </form>
+          ) : null}
+          {messages.map((message) => (
+            <div className="chat-results" key={message.id}>
+              <ChatMessage role={message.role} text={message.text} />
+              {message.journeys && message.journeys.length > 0 ? (
+                <>
+                  {message.journeys.map((journey) => (
+                    <JourneyCard key={journey.id} journey={journey} />
+                  ))}
+                  {message.disclaimer ? (
+                    <p className="chat-status">{message.disclaimer}</p>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+          ))}
+          {loading ? <p className="chat-status">RouteMate AI is thinking…</p> : null}
+        </div>
+        <ChatInput
+          value={draft}
+          error={error}
+          disabled={loading}
+          onChange={(value) => {
+            setDraft(value)
+            setError('')
+          }}
+          onSend={(value) => {
+            void deliver(value, true)
+          }}
+        />
+        {retryText && !loading ? (
+          <button className="btn btn-secondary" type="button" onClick={() => void deliver(retryText, false)}>
+            Try again
+          </button>
+        ) : null}
       </section>
 
       <aside className="suggestions" aria-label="Suggested questions">
@@ -126,7 +151,13 @@ export function AIChatInterface() {
         <ul>
           {suggestedQuestions.map((question) => (
             <li key={question}>
-              <button type="button" onClick={() => useQuestion(question)}>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  void deliver(question, true)
+                }}
+              >
                 {question}
               </button>
             </li>

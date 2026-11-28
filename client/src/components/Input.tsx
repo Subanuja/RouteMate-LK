@@ -7,6 +7,8 @@ type InputProps = {
   placeholder?: string
   required?: boolean
   autoComplete?: string
+  min?: string
+  error?: string
 }
 
 export function Input({
@@ -18,7 +20,11 @@ export function Input({
   placeholder,
   required = false,
   autoComplete = 'off',
+  min,
+  error,
 }: InputProps) {
+  const errorId = `${id}-error`
+
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -29,9 +35,17 @@ export function Input({
         value={value}
         placeholder={placeholder}
         required={required}
+        min={min}
         autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+      {error ? (
+        <p id={errorId} className="field-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   )
 }

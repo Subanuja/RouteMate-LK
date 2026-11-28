@@ -1,56 +1,189 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertCard } from '../components/AlertCard'
 import { DemoNotice } from '../components/DemoNotice'
+import { EmptyState } from '../components/EmptyState'
+import { FormError } from '../components/FormError'
+import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
-import { alertSamples } from '../data/samples'
+import { PassengerReportCard } from '../components/PassengerReportCard'
+import { ReportForm } from '../components/ReportForm'
+import { Button } from '../components/Button'
+import { demoAlerts } from '../data/demoAlerts'
+import { ApiError } from '../services/api'
+import {
+  getReports,
+  type PassengerReport,
+  type ReportMode,
+  type ReportType,
+} from '../services/reportService'
+import { getServices, getStops } from '../services/transportService'
 
-type AlertFilter = 'all' | 'bus' | 'train'
+type ModeFilter = 'all' | ReportMode
+type TypeFilter = 'all' | ReportType
 
-const filters: { value: AlertFilter; label: string }[] = [
-  { value: 'all', label: 'All alerts' },
-  { value: 'bus', label: 'Bus alerts' },
-  { value: 'train', label: 'Train alerts' },
+const modeFilters: { value: ModeFilter; label: string }[] = [
+  { value: 'all', label: 'All reports' },
+  { value: 'bus', label: 'Bus' },
+  { value: 'train', label: 'Train' },
+]
+
+const typeFilters: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: 'All types' },
+  { value: 'DELAY', label: 'Delay' },
+  { value: 'CANCELLATION', label: 'Cancellation' },
+  { value: 'OVERCROWDING', label: 'Overcrowding' },
+  { value: 'ROUTE_CHANGE', label: 'Route change' },
+  { value: 'OTHER', label: 'Other' },
 ]
 
 export function AlertsPage() {
-  const [filter, setFilter] = useState<AlertFilter>('all')
-  const visible = alertSamples.filter(
-    (alert) => filter === 'all' || alert.mode === filter,
-  )
+  const [mode, setMode] = useState<ModeFilter>('all')
+  const [reportType, setReportType] = useState<TypeFilter>('all')
+  const [reports, setReports] = useState<PassengerReport[]>([])
+  const [names, setNames] = useState({ stops: new Map<string, string>(), services: new Map<string, string>() })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [formOpen, setFormOpen] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError('')
+
+    Promise.all([
+      getReports({
+        transportMode: mode === 'all' ? undefined : mode,
+        reportType: reportType === 'all' ? undefined : reportType,
+      }),
+      getStops(),
+      getServices(),
+    ])
+      .then(([reportData, stopData, serviceData]) => {
+        if (cancelled) return
+        setReports(reportData)
+        setNames({
+          stops: new Map(stopData.map((stop) => [stop.id, stop.name])),
+          services: new Map(serviceData.map((service) => [service.id, service.serviceName])),
+        })
+        setLoading(false)
+      })
+      .catch((loadError: unknown) => {
+        if (cancelled) return
+        setError(
+          loadError instanceof ApiError
+            ? loadError.message
+            : 'Passenger reports could not be loaded.',
+        )
+        setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [mode, reportType, reloadKey])
 
   return (
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
           eyebrow="Alerts"
-          title="Transport alerts"
-          description="See how bus and train alerts will be presented. Every card on this page is a sample."
+          title="Passenger reports"
+          description="Tell RouteMate about a bus or train problem. Reports stay pending until a future review process exists."
         />
         <DemoNotice>
-          These are not real incidents. Sample report, pending verification,
-          and verified labels show the future design only.
+          Passenger reports are community-submitted information and may not be
+          independently verified.
         </DemoNotice>
-        <div className="chip-row" role="group" aria-label="Alert type">
-          {filters.map((item) => (
+        <div className="report-actions">
+          <Button
+            type="button"
+            ariaExpanded={formOpen}
+            ariaControls="report-form-panel"
+            onClick={() => setFormOpen((open) => !open)}
+          >
+            {formOpen ? 'Hide report form' : 'Report Issue'}
+          </Button>
+        </div>
+        {formOpen ? (
+          <div id="report-form-panel">
+            <ReportForm
+              onSubmitted={() => {
+                setReloadKey((value) => value + 1)
+              }}
+            />
+          </div>
+        ) : null}
+
+        <div className="chip-row" role="group" aria-label="Transport mode">
+          {modeFilters.map((item) => (
             <button
               key={item.value}
               type="button"
-              className={filter === item.value ? 'chip is-selected' : 'chip'}
-              aria-pressed={filter === item.value}
-              onClick={() => setFilter(item.value)}
+              className={mode === item.value ? 'chip is-selected' : 'chip'}
+              aria-pressed={mode === item.value}
+              onClick={() => setMode(item.value)}
             >
               {item.label}
             </button>
           ))}
         </div>
-        <section className="stack" aria-labelledby="alert-list-heading">
-          <h2 id="alert-list-heading" className="results-title">
-            {visible.length} sample {visible.length === 1 ? 'alert' : 'alerts'}
+        <div className="chip-row" role="group" aria-label="Report type">
+          {typeFilters.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className={reportType === item.value ? 'chip is-selected' : 'chip'}
+              aria-pressed={reportType === item.value}
+              onClick={() => setReportType(item.value)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <section className="stack" aria-labelledby="report-list-heading">
+          <h2 id="report-list-heading" className="results-title">
+            {loading ? 'Loading reports' : `${reports.length} passenger ${reports.length === 1 ? 'report' : 'reports'}`}
           </h2>
-          {visible.map((alert) => (
+          {loading ? <LoadingState label="Loading passenger reports" /> : null}
+          {error ? <FormError message={error} /> : null}
+          {!loading && !error && reports.length === 0 ? (
+            <EmptyState
+              title="No passenger reports"
+              description="No pending report matches these filters. Submitted reports will appear here newest first."
+            />
+          ) : null}
+          {!loading && !error
+            ? reports.map((report) => (
+                <PassengerReportCard
+                  key={report.id}
+                  report={report}
+                  serviceName={
+                    report.serviceId
+                      ? names.services.get(report.serviceId) ?? 'Listed demonstration service'
+                      : 'No service selected'
+                  }
+                  stopName={
+                    report.stopId
+                      ? names.stops.get(report.stopId) ?? 'Listed demonstration stop'
+                      : 'No stop selected'
+                  }
+                />
+              ))
+            : null}
+        </section>
+
+        <details className="sample-alerts">
+          <summary>Design examples, not real alerts</summary>
+          <p>
+            These cards show the earlier sample layout. They are not passenger
+            reports and they do not describe real delays.
+          </p>
+          {demoAlerts.map((alert) => (
             <AlertCard key={alert.id} alert={alert} />
           ))}
-        </section>
+        </details>
       </div>
     </div>
   )

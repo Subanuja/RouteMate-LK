@@ -77,7 +77,13 @@ export function Navbar({ language, onLanguageChange }: NavbarProps) {
               end={link.end}
               ref={index === 0 ? firstLinkRef : undefined}
               className={({ isActive }) =>
-                isActive ? 'nav-link is-active' : 'nav-link'
+                [
+                  'nav-link',
+                  link.to === '/assistant' ? 'nav-link-ai' : '',
+                  isActive ? 'is-active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')
               }
               onClick={() => setOpen(false)}
             >

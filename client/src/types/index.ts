@@ -9,15 +9,27 @@ export type AlertStatus = 'sample' | 'pending' | 'verified'
 export type JourneySearchValues = {
   from: string
   to: string
+  fromStopId: string
+  toStopId: string
   date: string
   time: string
   mode: TransportMode
+}
+
+export type JourneySearchErrors = {
+  from?: string
+  to?: string
+  date?: string
+  time?: string
+  form?: string
 }
 
 export type JourneySample = {
   id: string
   mode: JourneyMode
   route: string
+  from: string
+  to: string
   fromStop: string
   toStop: string
   departs: string
@@ -25,6 +37,7 @@ export type JourneySample = {
   duration: string
   transfers: number
   fareLkr?: number
+  description: string
 }
 
 export type ScheduleSample = {
@@ -34,6 +47,7 @@ export type ScheduleSample = {
   stop: string
   destination: string
   departure: string
+  timeKind?: 'departure' | 'arrival'
 }
 
 export type AlertSample = {
@@ -44,6 +58,7 @@ export type AlertSample = {
   detail: string
   reportedAt: string
   status: AlertStatus
+  location: string
 }
 
 export type MapStop = {
@@ -54,4 +69,14 @@ export type MapStop = {
   note: string
   x: number
   y: number
+}
+
+export type ChatRole = 'user' | 'assistant' | 'system'
+
+export type ChatMessageItem = {
+  id: number
+  role: ChatRole
+  text: string
+  journeys?: JourneySample[]
+  disclaimer?: string | null
 }

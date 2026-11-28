@@ -1,11 +1,14 @@
 import { Bus, Repeat, TrainFront } from 'lucide-react'
 import { useId, useState } from 'react'
-import { transportLabels } from '../data/samples'
+import { demoDataLabel, transportLabels } from '../data/labels'
 import type { JourneySample } from '../types'
 import { Button } from './Button'
 
 type JourneyCardProps = {
   journey: JourneySample
+  selected?: boolean
+  recommended?: boolean
+  onSelect?: (id: string) => void
 }
 
 const modeIcon = {
@@ -14,7 +17,12 @@ const modeIcon = {
   mixed: Repeat,
 }
 
-export function JourneyCard({ journey }: JourneyCardProps) {
+export function JourneyCard({
+  journey,
+  selected = false,
+  recommended = false,
+  onSelect,
+}: JourneyCardProps) {
   const [open, setOpen] = useState(false)
   const detailsId = useId()
   const Icon = modeIcon[journey.mode]
@@ -22,18 +30,34 @@ export function JourneyCard({ journey }: JourneyCardProps) {
     journey.transfers === 1 ? '1 transfer' : `${journey.transfers} transfers`
 
   return (
-    <article className="journey-card">
+    <article
+      className={[
+        'journey-card',
+        recommended ? 'is-recommended' : '',
+        selected ? 'is-selected' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div className="journey-main">
+        {recommended ? <p className="recommend-flag">Fastest option</p> : null}
         <div className="card-kicker">
           <span className={`badge badge-${journey.mode}`}>
             <Icon size={16} aria-hidden="true" />
             {transportLabels[journey.mode]}
           </span>
-          <span className="badge">Demonstration</span>
+          <span className="badge">{demoDataLabel}</span>
         </div>
         <h3>{journey.route}</h3>
         <p className="journey-stops">
-          From {journey.fromStop} to {journey.toStop}
+          <span className="stop-point stop-origin">
+            <span className="meta-label">From</span>
+            {journey.fromStop}
+          </span>
+          <span className="stop-point stop-destination">
+            <span className="meta-label">To</span>
+            {journey.toStop}
+          </span>
         </p>
         <dl className="meta-list">
           <div>
@@ -50,7 +74,7 @@ export function JourneyCard({ journey }: JourneyCardProps) {
           </div>
           <div>
             <dt>Transfers</dt>
-            <dd>{transferLabel}</dd>
+            <dd className="transfer-value">{transferLabel}</dd>
           </div>
           {journey.fareLkr !== undefined ? (
             <div>
@@ -64,7 +88,14 @@ export function JourneyCard({ journey }: JourneyCardProps) {
         <p className="duration-callout">{journey.duration}</p>
         <Button
           type="button"
-          variant="secondary"
+          variant={selected ? 'primary' : 'secondary'}
+          onClick={() => onSelect?.(journey.id)}
+        >
+          {selected ? 'Selected' : 'Select journey'}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
           ariaExpanded={open}
           ariaControls={detailsId}
           onClick={() => setOpen((current) => !current)}
@@ -74,11 +105,11 @@ export function JourneyCard({ journey }: JourneyCardProps) {
       </div>
       {open ? (
         <div className="journey-details" id={detailsId}>
+          <p>{journey.description}</p>
           <p>
-            Demonstration details for this sample card. The times, duration,
-            transfers
-            {journey.fareLkr !== undefined ? ', and fare' : ''} are
-            placeholders for the layout. They are not live or verified.
+            These times, transfers
+            {journey.fareLkr !== undefined ? ', and fare' : ''} are demonstration
+            values. They are not live or verified.
           </p>
         </div>
       ) : null}

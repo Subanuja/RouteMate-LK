@@ -1,58 +1,90 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DemoNotice } from '../components/DemoNotice'
 import { EmptyState } from '../components/EmptyState'
+import { FormError } from '../components/FormError'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
 import { ScheduleCard } from '../components/ScheduleCard'
-import { scheduleSamples } from '../data/samples'
+import { SearchFilters } from '../components/SearchFilters'
+import { demoDataLabel } from '../data/labels'
+import { ApiError } from '../services/api'
+import { getSchedules } from '../services/transportService'
+import type { ScheduleSample } from '../types'
+import type { ScheduleRecord } from '../types/transport'
 
 type ScheduleMode = 'bus' | 'train'
-type Phase = 'idle' | 'loading' | 'done'
+
+function toScheduleCard(record: ScheduleRecord): ScheduleSample {
+  return {
+    id: record.id,
+    mode: record.transportMode,
+    route: record.routeName,
+    stop: record.stopName,
+    destination: record.towardStopName,
+    departure: record.departureTime ?? record.arrivalTime ?? '—',
+    timeKind: record.departureTime ? 'departure' : 'arrival',
+  }
+}
 
 export function SchedulesPage() {
   const [mode, setMode] = useState<ScheduleMode>('bus')
   const [query, setQuery] = useState('')
   const [route, setRoute] = useState('all')
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [token, setToken] = useState(0)
-
-  const routeOptions = useMemo(
-    () => [
-      ...new Set(
-        scheduleSamples
-          .filter((entry) => entry.mode === mode)
-          .map((entry) => entry.route),
-      ),
-    ],
-    [mode],
-  )
+  const [records, setRecords] = useState<ScheduleRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    if (phase !== 'loading') return
-    const timer = window.setTimeout(() => setPhase('done'), 550)
-    return () => window.clearTimeout(timer)
-  }, [phase, token])
+    let cancelled = false
+    setLoading(true)
+    setError('')
 
-  function beginLoading() {
-    setPhase('loading')
-    setToken((current) => current + 1)
-  }
+    getSchedules({ mode })
+      .then((data) => {
+        if (cancelled) return
+        setRecords(data)
+        setLoading(false)
+      })
+      .catch((loadError: unknown) => {
+        if (cancelled) return
+        setRecords([])
+        setError(
+          loadError instanceof ApiError
+            ? loadError.message
+            : 'Schedules could not be loaded. Check that the backend is running.',
+        )
+        setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [mode])
+
+  const routeOptions = useMemo(
+    () => [...new Set(records.map((entry) => entry.routeName))],
+    [records],
+  )
 
   function selectMode(next: ScheduleMode) {
     setMode(next)
     setRoute('all')
-    if (phase !== 'idle') beginLoading()
   }
 
-  const results = scheduleSamples.filter((entry) => {
-    if (entry.mode !== mode) return false
-    if (route !== 'all' && entry.route !== route) return false
+  function clearSearch() {
+    setQuery('')
+    setRoute('all')
+  }
+
+  const results = records.filter((entry) => {
+    if (route !== 'all' && entry.routeName !== route) return false
     const needle = query.trim().toLowerCase()
     if (!needle) return true
     return (
-      entry.stop.toLowerCase().includes(needle) ||
-      entry.route.toLowerCase().includes(needle) ||
-      entry.destination.toLowerCase().includes(needle)
+      entry.stopName.toLowerCase().includes(needle) ||
+      entry.routeName.toLowerCase().includes(needle) ||
+      entry.serviceName.toLowerCase().includes(needle) ||
+      entry.towardStopName.toLowerCase().includes(needle)
     )
   })
 
@@ -62,11 +94,11 @@ export function SchedulesPage() {
         <PageHeader
           eyebrow="Schedules"
           title="Bus and train schedules"
-          description="Search the sample timetable layout by stop, station, or route. Nothing here is a live departure board."
+          description="Browse demonstration departures loaded from the RouteMate server. Nothing here is a live departure board."
         />
         <DemoNotice>
-          Demonstration data only. Departures on this page are examples for the
-          interface, not verified timetable times.
+          {demoDataLabel}. Departures on this page come from the demonstration
+          dataset, not a verified timetable.
         </DemoNotice>
 
         <div className="tablist" role="tablist" aria-label="Schedule type">
@@ -94,23 +126,14 @@ export function SchedulesPage() {
           </button>
         </div>
 
-        <form
-          className="filter-bar"
-          onSubmit={(event) => {
-            event.preventDefault()
-            beginLoading()
-          }}
+        <SearchFilters
+          id="schedule-query"
+          label="Search by stop or station"
+          value={query}
+          placeholder="Try Colombo Fort, Kandy, Galle, or Ella"
+          onChange={setQuery}
+          onClear={clearSearch}
         >
-          <div className="field">
-            <label htmlFor="schedule-query">Search by stop or station</label>
-            <input
-              id="schedule-query"
-              type="search"
-              value={query}
-              placeholder="Try Colombo, Kandy, Galle, or Polonnaruwa"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
           <div className="field">
             <label htmlFor="schedule-route">Route</label>
             <select
@@ -118,7 +141,7 @@ export function SchedulesPage() {
               value={route}
               onChange={(event) => setRoute(event.target.value)}
             >
-              <option value="all">All sample routes</option>
+              <option value="all">All demonstration routes</option>
               {routeOptions.map((option) => (
                 <option key={option} value={option}>
                   {option}
@@ -126,46 +149,23 @@ export function SchedulesPage() {
               ))}
             </select>
           </div>
-          <div className="filter-actions">
-            <button className="btn btn-primary" type="submit">
-              Show demonstration schedules
-            </button>
-            <button
-              className="btn btn-ghost"
-              type="button"
-              onClick={() => {
-                setQuery('')
-                setRoute('all')
-                setPhase('idle')
-              }}
-            >
-              Clear
-            </button>
-          </div>
-        </form>
+        </SearchFilters>
 
         <div
           role="tabpanel"
           id="schedule-panel"
           aria-labelledby={mode === 'bus' ? 'bus-tab' : 'train-tab'}
-          className="stack"
+          className={mode === 'bus' ? 'stack schedule-panel is-bus' : 'stack schedule-panel is-train'}
         >
-          {phase === 'idle' ? (
-            <EmptyState
-              title="No schedule selected"
-              description="Choose a stop, station, or sample route, then show the demonstration schedules."
-            />
-          ) : null}
-          {phase === 'loading' ? (
-            <LoadingState label="Loading demonstration schedules" />
-          ) : null}
-          {phase === 'done' && results.length === 0 ? (
+          {loading ? <LoadingState label="Loading demonstration schedules" /> : null}
+          {error ? <FormError message={error} /> : null}
+          {!loading && !error && results.length === 0 ? (
             <EmptyState
               title="No demonstration entries"
-              description="Nothing in the sample list matches that stop, station, or route. Try Colombo, Kandy, Galle, or Polonnaruwa."
+              description="Nothing in the demonstration dataset matches that stop, station, or route."
             />
           ) : null}
-          {phase === 'done' && results.length > 0 ? (
+          {!loading && !error && results.length > 0 ? (
             <section aria-labelledby="schedule-results">
               <h2 id="schedule-results" className="results-title">
                 {results.length} demonstration{' '}
@@ -176,12 +176,12 @@ export function SchedulesPage() {
                   <span>Route</span>
                   <span>Stop</span>
                   <span>Toward</span>
-                  <span>Departure</span>
+                  <span>Time</span>
                   <span>Type</span>
                   <span>Data</span>
                 </p>
                 {results.map((entry) => (
-                  <ScheduleCard key={entry.id} entry={entry} />
+                  <ScheduleCard key={entry.id} entry={toScheduleCard(entry)} />
                 ))}
               </div>
             </section>

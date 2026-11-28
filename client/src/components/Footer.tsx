@@ -50,14 +50,14 @@ export function Footer() {
             Sri Lanka.
           </p>
           <p>
-            This version is the interface. Live search, maps, and the assistant
-            are planned for later phases.
+            Journey search, the assistant, and an OpenStreetMap view are
+            connected. The map does not track vehicles in real time.
           </p>
         </div>
       </div>
       <p className="footer-note">
-        Interface preview. Sample times, fares, alerts, and chat replies are
-        not live data.
+        Schedules are demonstration data. Passenger reports stay unverified
+        until a future review process exists.
       </p>
     </footer>
   )

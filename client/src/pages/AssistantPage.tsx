@@ -1,6 +1,7 @@
 import { AIChatInterface } from '../components/AIChatInterface'
 import { DemoNotice } from '../components/DemoNotice'
 import { PageHeader } from '../components/PageHeader'
+import { demoDataLabel } from '../data/labels'
 
 export function AssistantPage() {
   return (
@@ -12,9 +13,8 @@ export function AssistantPage() {
           description="Your intelligent assistant for planning public transport journeys in Sri Lanka."
         />
         <DemoNotice>
-          Chat preview only. The assistant is not connected, and replies are
-          not travel advice. The Gemini connection is planned for a later
-          phase.
+          {demoDataLabel}. RouteMate AI can explain journeys, but the times come
+          from the demonstration dataset. They are not live or officially verified.
         </DemoNotice>
         <AIChatInterface />
       </div>
