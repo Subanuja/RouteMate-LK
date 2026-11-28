@@ -3,7 +3,10 @@
 // Never put passwords or API keys in frontend environment variables.
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL
 
-export const API_BASE_URL = configuredApiBaseUrl ?? 'http://localhost:5000'
+// Local development calls the API on port 5000.
+// A production build with no address uses the same website, so /api stays on Vercel.
+export const API_BASE_URL =
+  configuredApiBaseUrl ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')
 
 export class ApiError extends Error {
   status: number

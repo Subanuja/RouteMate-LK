@@ -69,12 +69,48 @@ const steps = [
 ]
 
 const places = [
-  { name: 'Ella', note: 'Hill country', tone: 'place-ella' },
-  { name: 'Kandy', note: 'Lake city', tone: 'place-kandy' },
-  { name: 'Galle', note: 'Fort coast', tone: 'place-galle' },
-  { name: 'Nuwara Eliya', note: 'Tea country', tone: 'place-nuwara' },
-  { name: 'Sigiriya', note: 'Rock fortress', tone: 'place-sigiriya' },
-  { name: 'Polonnaruwa', note: 'Ancient city', tone: 'place-polonnaruwa' },
+  {
+    name: 'Ella',
+    note: 'Hill country',
+    tone: 'place-ella',
+    image: '/photos/places/ella.jpg',
+    alt: 'The Nine Arch Bridge in Ella, surrounded by forest',
+  },
+  {
+    name: 'Kandy',
+    note: 'Lake city',
+    tone: 'place-kandy',
+    image: '/photos/places/kandy.jpg',
+    alt: 'The Temple of the Sacred Tooth Relic in Kandy',
+  },
+  {
+    name: 'Galle',
+    note: 'Fort coast',
+    tone: 'place-galle',
+    image: '/photos/places/galle.jpg',
+    alt: 'The lighthouse on the ramparts of Galle Fort',
+  },
+  {
+    name: 'Nuwara Eliya',
+    note: 'Tea country',
+    tone: 'place-nuwara',
+    image: '/photos/places/nuwara.jpg',
+    alt: 'Tea plantations on the hills near Nuwara Eliya',
+  },
+  {
+    name: 'Sigiriya',
+    note: 'Rock fortress',
+    tone: 'place-sigiriya',
+    image: '/photos/places/sigiriya.jpg',
+    alt: 'Sigiriya rock rising above the surrounding forest',
+  },
+  {
+    name: 'Polonnaruwa',
+    note: 'Ancient city',
+    tone: 'place-polonnaruwa',
+    image: '/photos/places/polonnaruwa.jpg',
+    alt: 'The reclining stone figure at Gal Vihara in Polonnaruwa',
+  },
 ]
 
 export function HomePage() {
@@ -174,11 +210,19 @@ export function HomePage() {
           <div className="place-grid">
             {places.map((place) => (
               <article key={place.name} className={`place-card ${place.tone}`}>
+                <img src={place.image} alt={place.alt} />
                 <strong>{place.name}</strong>
                 <span>{place.note}</span>
               </article>
             ))}
           </div>
+          <p className="place-credits">
+            Photographs: Ella by Ishan shanuka,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a>.
+            Kandy by A.Savin, Free Art License. Galle and Polonnaruwa by Philip Nalangan,{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>.
+            Nuwara Eliya by Vyacheslav Argenberg, CC BY 4.0. Sigiriya by Chamixth, CC BY-SA 4.0.
+          </p>
         </div>
       </section>
 
@@ -194,12 +238,16 @@ export function HomePage() {
               description="Review bus journey layouts between the places you enter."
               icon={<Bus size={22} />}
               href="/journey-planner"
+              image="/photos/sri-lanka-bus.jpg"
+              imageAlt="A Sri Lankan bus parked near Galle Fort"
             />
             <TransportCard
               title="Train Travel"
               description="Review train journey layouts between sample stations."
               icon={<TrainFront size={22} />}
               href="/journey-planner"
+              image="/photos/sri-lanka-train.jpg"
+              imageAlt="A Sri Lanka Railways train on the line near Jaffna"
             />
             <TransportCard
               title="Combined Journeys"

@@ -1,182 +1,85 @@
 # RouteMate LK
 
-Smart Public Transportation & Journey Planner for Sri Lanka.
+Smart public transportation and journey planner for Sri Lanka.
 
-This project helps people plan journeys on public transport in Sri Lanka. The website currently uses demonstration screens. The backend now includes a demonstration transport dataset and a journey-planning engine. Connecting that engine to the website is Phase 05.
+RouteMate LK helps a passenger compare demonstration bus and train options, browse places and universities, look at a map, report a problem, and ask the travel assistant. It is a hackathon prototype. The times you see are sample records for the project. They are not a live or official Sri Lankan timetable.
 
-## Technology stack
+## What you can do
 
-- **Frontend** (`client/`): React, Vite, and TypeScript
-- **Backend** (`server/`): Node.js and Express
-- **Package manager**: npm
-- **Version control**: Git
+| Page | Address | What it does |
+| --- | --- | --- |
+| Home | `/` | Search for a journey and explore the main tools |
+| Journey Planner | `/journey-planner` | Compare calculated bus and train options |
+| Schedules | `/schedules` | Read the demonstration stop times |
+| Routes | `/routes` | Browse corridor names. A search button appears only when both ends exist in the timetable |
+| Universities | `/universities` | See 15 universities and whether the same city has a listed stop |
+| Map | `/map` | Browse stops on OpenStreetMap |
+| Alerts | `/alerts` | Read and submit passenger reports |
+| AI Assistant | `/assistant` | Ask about a trip, a place, or a university |
 
-The website and the API are two separate applications. They talk to each other over HTTP.
+## Honest data rules
 
-## Project folder structure
+- Journey times come from 14 demonstration stops and 18 demonstration services. Every result is marked `DEMO`.
+- Fares are shown only when a record actually contains a fare. This dataset generally does not.
+- The place list and university list are names. Their coordinates are empty, so they are not drawn as map pins.
+- Map markers use approximate city positions stored in the website, not surveyed stop coordinates. The map says so. Vehicles are not tracked.
+- Passenger reports stay `PENDING_REVIEW`. A passenger cannot mark their own report as verified.
+- The assistant must not invent a departure time. If Gemini is busy, RouteMate answers from these same records.
 
-```text
-RouteMate-LK/
-├── client/                 Website
-│   ├── public/             Static files (favicon and similar)
-│   ├── src/
-│   │   ├── assets/         Images and other static assets
-│   │   ├── components/     Reusable interface pieces
-│   │   ├── pages/          Screens
-│   │   ├── services/       Code that talks to the backend
-│   │   ├── hooks/          Reusable React logic
-│   │   ├── types/          TypeScript types
-│   │   ├── App.tsx         Main screen
-│   │   ├── main.tsx        Starts the React app
-│   │   └── index.css       Global styles
-│   ├── .env.example        Sample frontend settings (safe to share)
-│   ├── package.json
-│   └── vite.config.ts
-├── server/                 API
-│   ├── src/
-│   │   ├── data/           Demonstration stops and services
-│   │   ├── services/       Journey-planning engine
-│   │   ├── utils/          Time helpers
-│   │   ├── validators/     Transport data checks
-│   │   ├── tests/          Journey planner tests
-│   │   └── index.js        Starts the API
-│   ├── .env.example        Sample backend settings (safe to share)
-│   └── package.json
-├── docs/                   Notes and documentation
-├── .gitignore
-└── README.md
-```
+## Technology
 
-## Prerequisites
+| Part | Tools |
+| --- | --- |
+| Website | React 19, TypeScript, Vite, React Router |
+| API | Node.js, Express 5 |
+| Assistant | Google Gemini, through `@google/genai`, on the server only |
+| Reports | Supabase when configured, otherwise a local JSON file |
+| Map | Leaflet and OpenStreetMap |
+| Tests | Node.js built-in test runner |
 
-Install these before you start:
+The website and the API are two apps. The website calls the API. The Gemini key never goes to the browser.
 
-- Node.js 20.19+ or 22.12+ (this project was set up with Node.js 26)
-- npm (comes with Node.js)
+## Requirements
+
+- Node.js 20.19+ or 22.12+ (developed with Node.js 26)
+- npm
 - Git
-
-Check them in a terminal:
 
 ```bash
 node -v
 npm -v
-git --version
 ```
 
-## Installation
+## Start the project
 
-Open a terminal in the `RouteMate-LK` folder, then run these steps once.
+Use two terminals. Start the API first.
 
-1. Install the website packages and create its local settings file:
-
-```bash
-cd client
-npm install
-copy .env.example .env
-```
-
-2. Go back one folder, then install the API packages and create its local settings file:
-
-```bash
-cd ../server
-npm install
-copy .env.example .env
-```
-
-`copy .env.example .env` makes a private settings file on your computer. Git ignores `.env`, so secrets are not committed. The example files are safe to keep in Git because they contain no real keys.
-
-The frontend setting is:
-
-```text
-VITE_API_BASE_URL=http://localhost:5000
-```
-
-The backend settings are:
-
-```text
-PORT=5000
-CLIENT_ORIGIN=http://localhost:5173
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.8-flash
-```
-
-Put the real Gemini key only in `server/.env`. Do not put API keys, passwords, or other secrets in frontend code. Anything that starts with `VITE_` is visible in the browser.
-
-## How to start the frontend
-
-Open a terminal in `RouteMate-LK/client`:
-
-```bash
-npm run dev
-```
-
-This starts the website in development mode. Leave this terminal open.
-
-To check that the website can be built for production:
-
-```bash
-npm run build
-```
-
-## How to start the backend
-
-Open a second terminal in `RouteMate-LK/server`:
-
-```bash
-npm run dev
-```
-
-This starts the API with nodemon, which restarts the server when you save a file. Leave this terminal open.
-
-To start the API once, without auto-restart:
-
-```bash
-npm start
-```
-
-To run the journey-planner tests:
-
-```bash
-npm test
-```
-
-## Local development URLs
-
-- Website: http://localhost:5173
-- API: http://localhost:5000
-- Health check: http://localhost:5000/api/health
-
-## Phase 05 – API and website connection
-
-The website now reads stops, schedules, and journey options from the backend. The planner does not calculate routes in the browser. It calls `POST /api/journeys/search`, which uses the Phase 04 `searchJourneys()` function.
-
-Useful addresses, all on `http://localhost:5000`:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Check that the API is running |
-| GET | `/api/stops` | List demonstration stops. Optional: `search`, `district`, `type` |
-| GET | `/api/services` | List demonstration services. Optional: `mode`, `stopId` |
-| GET | `/api/schedules` | List demonstration stop times. Optional: `stopId`, `mode`, `search` |
-| POST | `/api/journeys/search` | Calculate journey options |
-
-Start the API first, then the website:
+**API**
 
 ```bash
 cd server
+npm install
+copy .env.example .env
 npm run dev
 ```
+
+**Website**
 
 ```bash
 cd client
+npm install
+copy .env.example .env
 npm run dev
 ```
 
-The frontend reads `VITE_API_BASE_URL` from `client/.env`. The backend allows only `CLIENT_ORIGIN` (normally `http://localhost:5173`). Do not put `GEMINI_API_KEY` in the frontend.
+On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
-Run the journey-engine tests from `server` with `npm test`.
+Then open:
 
-The health check should return:
+- Website: http://localhost:5173
+- API health: http://localhost:5000/api/health
+
+The health check returns:
 
 ```json
 {
@@ -185,152 +88,151 @@ The health check should return:
 }
 ```
 
-## Phase 04 – transport data and journey-planning engine
+## Settings
 
-The backend contains a demonstration dataset, a journey-planning engine, and a Gemini assistant. The assistant calls the local journey engine before it explains a route. Live maps and a database are still later phases.
+`server/.env` and `client/.env` are private. Git ignores them. Only the `.env.example` files are committed, and those contain placeholders.
 
-### Data disclaimer
+**Server**
 
-The stop list and service times are **illustrative demonstration records** created for this hackathon prototype.
-
-- They are **not** official Sri Lankan timetables.
-- They are **not** live or verified.
-- Every stop, service, and planned journey is marked `dataStatus: "DEMO"`.
-- Journey results also include: `Demonstration data – not live or officially verified`.
-
-Do not treat these times as current departures.
-
-### Transport dataset structure
-
-Two files hold the sample data:
-
-- `server/src/data/transportStops.js` – places such as Colombo Fort and Kandy
-- `server/src/data/transportServices.js` – bus and train services that visit those places in order
-
-The planner reads these files, checks them with `server/src/validators/transportDataValidator.js`, then searches for journeys.
-
-### Stop data format
-
-Each stop looks like this:
-
-```js
-{
-  id: 'colombo-fort',
-  name: 'Colombo Fort',
-  district: 'Colombo',
-  stopType: 'railway_station', // or 'bus_station'
-  dataStatus: 'DEMO',
-}
+```text
+PORT=5000
+CLIENT_ORIGIN=http://localhost:5173
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.8-flash
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key_here
 ```
 
-There are 14 demonstration stops. GPS coordinates are intentionally not included.
+**Website**
 
-### Service data format
-
-Each service is one bus or train run, with stops in travel order:
-
-```js
-{
-  id: 'train-colombo-kandy-0630',
-  serviceName: 'Main Line demonstration train (morning)',
-  transportMode: 'train', // or 'bus'
-  routeName: 'Main Line · Colombo Fort – Kandy',
-  dataStatus: 'DEMO',
-  stops: [
-    { stopId: 'colombo-fort', departureTime: '06:30', arrivalTime: null },
-    { stopId: 'kandy', arrivalTime: '09:45', departureTime: null },
-  ],
-}
+```text
+VITE_API_BASE_URL=http://localhost:5000
+VITE_MAP_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
 ```
 
-Times use `HH:mm` on the same day. Intermediate stops include both an arrival time and a departure time.
+Put the real Gemini key and the Supabase secret key only in `server/.env`. Do not put them in any `VITE_` variable. Anything starting with `VITE_` is visible in the browser.
 
-### How the journey-planning algorithm works
+The current Gemini model is `gemini-3.8-flash`. The free tier allows a small number of requests per day. When that limit is reached, the assistant still replies from RouteMate’s own records instead of showing a database error.
 
-Call `searchJourneys(searchRequest)` from `server/src/services/journeyPlanner.js`. It is a plain JavaScript function. It does not know about HTTP.
+### Supabase reports
 
-A search request looks like this:
+Passenger reports use Supabase only after both of these are done:
 
-```js
-{
-  originStopId: 'colombo-fort',
-  destinationStopId: 'ella',
-  departureTime: '06:00',
-  transportMode: 'both', // 'bus' | 'train' | 'both'
-  maxTransfers: 1,       // 0 or 1 in this version
-  sortBy: 'FASTEST',     // or 'FEWEST_TRANSFERS'
-}
-```
+1. Run `server/supabase/schema.sql` once in the Supabase SQL editor.
+2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `server/.env`, then restart the API.
 
-The function returns one of three outcomes:
+The secret key must be the Supabase **secret** key (`sb_secret_...`), not the publishable key. The browser never talks to Supabase directly.
 
-1. **Invalid search** – `ok: false`, `errorType: 'INVALID_SEARCH'`
-2. **No matching route** – `ok: true`, `errorType: 'NO_ROUTE'`, empty `journeys`
-3. **Matches found** – `ok: true`, `journeys` filled with calculated options
+If those settings are missing, reports are saved in `server/storage/reports.json`. That file is also ignored by Git.
 
-### Direct journey logic
+## How a journey is calculated
 
-A direct journey uses **one service** where:
+The website does not invent routes in the browser. It sends the selected stops to:
 
-- the starting stop appears on the service
-- the destination appears later on the same service
-- the boarding time is at or after the requested departure time
-- the transport type matches bus, train, or both
+`POST /api/journeys/search`
 
-The engine copies the slice between those two stops. It calculates duration from the real boarding and alighting times. Results are not hardcoded.
+That route calls `searchJourneys()` in `server/src/services/journeyPlanner.js`.
 
-### One-transfer logic
+A search includes the origin stop, the destination stop, a departure time, `bus`, `train`, or `both`, at most one transfer, and a sort of `FASTEST` or `FEWEST_TRANSFERS`.
 
-If `maxTransfers` is 1, the engine also looks for two services that meet at a shared stop.
+The engine can return:
 
-Example: Colombo Fort → Kandy, then Kandy → Ella.
+- a direct ride on one service
+- one transfer, but only if the wait is at least 15 minutes
+- no journey, without making one up
 
-Rules:
+Results are ordered fastest first, or fewest transfers first. At most 10 journeys are returned. The travel date on the form is kept for the passenger, but this dataset is not tied to a calendar day.
 
-- the first service starts at the requested origin
-- it reaches a transfer stop that is **not** the origin or destination
-- the second service starts at that transfer stop and later reaches the destination
-- the second departure is after the first arrival
-- the wait at the transfer must be **at least 15 minutes**
-- both legs must match the selected transport type
-- this version does not search for two or more transfers
+Example stops: Colombo Fort, Kandy, Galle, Matara, Ella, Jaffna, Batticaloa. Colombo Fort to Kandy has several demonstration options. Batticaloa to Galle is a known case with no route.
 
-If `transportMode` is `both`, a bus then a train (or train then a bus) is allowed. If it is `bus` or `train`, every leg must be that mode.
+To add a sample service, add any missing stop in `server/src/data/transportStops.js`, then add the service in `server/src/data/transportServices.js` with times in `HH:mm` order and `dataStatus: 'DEMO'`. Run `npm test` in `server`.
 
-### Journey ranking
+## AI assistant
 
-After journeys are found:
+Open `/assistant` or call `POST /api/chat`.
 
-1. Invalid options are dropped.
-2. Duplicate options are removed.
-3. At most 10 results are kept.
-4. **FASTEST** sorts by total duration, shortest first.
-5. **FEWEST_TRANSFERS** puts direct journeys first, then uses duration as a tie-breaker.
+Gemini writes the reply when the API is available. The server can also give Gemini a few relevant RouteMate records and can call `search_transport_journeys`, which uses the same journey engine.
 
-There is no cheapest-fare ranking because this dataset does not include reliable fares.
+The assistant understands:
 
-### How to add a new demonstration service
+- greetings and general questions
+- English, Tamil, and Sinhala, when Gemini answers
+- short Tamil-English trip phrases, such as a request from Colombo to Kandy
+- follow-ups such as “by train” and “what about the duration?”
+- university short names such as SEUSL and “Peradeniya University”
 
-1. Make sure every stop already exists in `transportStops.js`, or add the stop there first.
-2. Add a new object to `transportServices.js` with a unique `id`.
-3. List stops in travel order, using `HH:mm` times that move forward through the day.
-4. Set `dataStatus: 'DEMO'` and `transportMode` to `bus` or `train`.
-5. Run `npm test` in the `server` folder. Invalid data should fail with a clear message.
+If the campus is not one of the 14 timetable stops, the assistant says so. It does not invent a campus bus.
 
-### How to run the tests
+## Map
 
-From `RouteMate-LK/server`:
+`/map` loads OpenStreetMap tiles and keeps the OpenStreetMap credit visible. Markers are teal for bus stops and blue for railway stations. Selecting a stop shows its demonstration services. The position is labelled as approximate.
+
+## API
+
+All paths are on `http://localhost:5000`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Check that the API is running |
+| GET | `/api/stops` | List demonstration stops. Optional: `search`, `district`, `type` |
+| GET | `/api/services` | List demonstration services. Optional: `mode`, `stopId` |
+| GET | `/api/schedules` | List demonstration stop times. Optional: `stopId`, `mode`, `search` |
+| POST | `/api/journeys/search` | Calculate journey options |
+| GET | `/api/reports` | List passenger reports |
+| POST | `/api/reports` | Submit a passenger report |
+| POST | `/api/chat` | Ask the assistant |
+
+The API accepts JSON bodies up to 32 KB and allows only the website origin in `CLIENT_ORIGIN`.
+
+## Scripts
+
+**Website (`client/`)**
 
 ```bash
-npm test
+npm run dev      # start the site
+npm run build    # type-check and production build
+npm run lint     # check the React code
+npm run preview  # serve the production build
 ```
 
-This uses Node’s built-in test runner (`node:test`). The tests cover direct journeys, one-transfer journeys, bus/train filters, the 15-minute transfer rule, departure-time filtering, ranking, invalid input, and a no-route case.
+**API (`server/`)**
 
-## What is not included yet
+```bash
+npm run dev      # start with automatic restart
+npm start        # start once
+npm test         # run the backend tests
+```
 
-User accounts, GPS tracking, and real provider timetables are not included. The AI assistant is available at `/assistant` and uses `POST /api/chat`. Put `GEMINI_API_KEY` and `GEMINI_MODEL` in `server/.env` only.
+The tests cover direct journeys, one transfer, the 15-minute transfer rule, bus and train filters, ranking, the assistant tool, conversation follow-ups, and passenger reports.
 
-The map page uses Leaflet and OpenStreetMap. The tile address can be changed with `VITE_MAP_TILE_URL` in `client/.env`. Stop markers are shown only when a stop record already contains valid coordinates. This dataset does not include coordinates, so the map shows Sri Lanka without pins.
+## Project layout
 
-Passenger reports are stored in Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set in `server/.env`. Run `server/supabase/schema.sql` in the Supabase SQL editor first. The service role key stays on the server. If those values are missing, reports fall back to `server/storage/reports.json`. Reports stay `PENDING_REVIEW`. Passengers cannot mark them as verified.
+```text
+RouteMate-LK/
+├── client/src/
+│   ├── pages/            Home, planner, schedules, routes, universities, map, alerts, assistant
+│   ├── components/       Shared interface pieces
+│   ├── data/             Place names, universities, corridor names, map positions
+│   └── services/         Calls to the API
+├── server/src/
+│   ├── data/             Demonstration stops and services
+│   ├── services/         Journey engine, Gemini, retrieval, reports
+│   ├── controllers/      HTTP handlers
+│   └── tests/            Backend tests
+├── server/supabase/      SQL for the passenger-report table
+└── README.md
+```
+
+## What this project does not do
+
+- It does not show official Sri Lanka Transport Board or Sri Lanka Railways timetables.
+- It does not track buses or trains in real time.
+- It does not verify passenger reports.
+- It does not store surveyed GPS coordinates for the place or university lists.
+- It does not include user accounts.
+
+## Security
+
+- Never commit `server/.env`, `client/.env`, or `server/storage/reports.json`.
+- Never paste the Gemini key or the Supabase secret key into the website, a screenshot, or a chat.
+- Report status is chosen by the server. A request cannot set a report to verified.

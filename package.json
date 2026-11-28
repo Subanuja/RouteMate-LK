@@ -1,0 +1,10 @@
+{
+  "name": "routemate-lk",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server"
+  }
+}

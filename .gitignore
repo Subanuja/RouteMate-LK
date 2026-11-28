@@ -28,9 +28,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Vercel local link files
+.vercel
+
 # Operating system and editor files
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+.vercel

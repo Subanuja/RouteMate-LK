@@ -6,6 +6,8 @@ type TransportCardProps = {
   description: string
   icon: ReactNode
   href: string
+  image?: string
+  imageAlt?: string
 }
 
 export function TransportCard({
@@ -13,17 +15,24 @@ export function TransportCard({
   description,
   icon,
   href,
+  image,
+  imageAlt,
 }: TransportCardProps) {
   return (
-    <article className="transport-card">
-      <div className="card-icon" aria-hidden="true">
-        {icon}
+    <article className={image ? 'transport-card has-photo' : 'transport-card'}>
+      {image ? <img className="transport-photo" src={image} alt={imageAlt ?? ''} /> : null}
+      <div className="transport-copy">
+        {image ? null : (
+          <div className="card-icon" aria-hidden="true">
+            {icon}
+          </div>
+        )}
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <Link className="text-link" to={href}>
+          Open journey planner
+        </Link>
       </div>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      <Link className="text-link" to={href}>
-        Open journey planner
-      </Link>
     </article>
   )
 }

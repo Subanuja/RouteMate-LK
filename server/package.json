@@ -4,6 +4,9 @@
   "description": "Backend API for RouteMate LK",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "main": "src/index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
