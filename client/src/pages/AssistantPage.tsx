@@ -8,9 +8,10 @@ export function AssistantPage() {
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
-          eyebrow="AI Assistant"
-          title="Ask RouteMate AI"
-          description="Your intelligent assistant for planning public transport journeys in Sri Lanka."
+          tone="assistant"
+          eyebrow="Your Smart Travel Companion."
+          title="Meet Your AI Travel Assistant"
+          description="Ask questions, explore routes and get help planning your journey across Sri Lanka."
         />
         <DemoNotice>
           {demoDataLabel}. RouteMate AI can explain journeys, but the times come

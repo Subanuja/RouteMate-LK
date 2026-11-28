@@ -1,3 +1,4 @@
+import { Bus, TrainFront } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { DemoNotice } from '../components/DemoNotice'
 import { EmptyState } from '../components/EmptyState'
@@ -92,9 +93,10 @@ export function SchedulesPage() {
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
-          eyebrow="Schedules"
-          title="Bus and train schedules"
-          description="Browse demonstration departures loaded from the RouteMate server. Nothing here is a live departure board."
+          tone="schedules"
+          eyebrow="Your Travel Schedule, Made Simple."
+          title="Bus & Train Schedules"
+          description="Explore available transport schedules and plan your next trip. These entries are demonstration data, not a confirmed timetable."
         />
         <DemoNotice>
           {demoDataLabel}. Departures on this page come from the demonstration
@@ -111,6 +113,7 @@ export function SchedulesPage() {
             className={mode === 'bus' ? 'is-selected' : undefined}
             onClick={() => selectMode('bus')}
           >
+            <Bus size={18} aria-hidden="true" />
             Bus schedules
           </button>
           <button
@@ -122,6 +125,7 @@ export function SchedulesPage() {
             className={mode === 'train' ? 'is-selected' : undefined}
             onClick={() => selectMode('train')}
           >
+            <TrainFront size={18} aria-hidden="true" />
             Train schedules
           </button>
         </div>

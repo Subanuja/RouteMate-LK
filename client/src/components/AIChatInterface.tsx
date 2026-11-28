@@ -92,6 +92,10 @@ export function AIChatInterface() {
   return (
     <div className="chat-layout">
       <section className="chat-panel" aria-label="Chat">
+        <div className="chat-banner">
+          <p>RouteMate AI</p>
+          <h2>Ask about a journey</h2>
+        </div>
         <div className="chat-toolbar">
           <p className="chat-toolbar-label">Conversation</p>
           <button
@@ -106,26 +110,22 @@ export function AIChatInterface() {
         <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-busy={loading}>
           {messages.length === 0 && !loading ? (
             <EmptyState
-              title="No messages yet"
-              description="Type a question or choose a suggested question. Route questions use the demonstration journey engine."
+              title="Hello! Welcome to RouteMate."
+              description="How can I help you today? You can talk naturally about a trip, a place, or a university. Demonstration times are not a live timetable, and live tracking is not available."
             />
           ) : null}
           {messages.map((message) => (
             <div className="chat-results" key={message.id}>
               <ChatMessage role={message.role} text={message.text} />
-              {message.journeys && message.journeys.length > 0 ? (
-                <>
-                  {message.journeys.map((journey) => (
+              {message.journeys && message.journeys.length > 0
+                ? message.journeys.map((journey) => (
                     <JourneyCard key={journey.id} journey={journey} />
-                  ))}
-                  {message.disclaimer ? (
-                    <p className="chat-status">{message.disclaimer}</p>
-                  ) : null}
-                </>
-              ) : null}
+                  ))
+                : null}
+              {message.disclaimer ? <p className="chat-status">{message.disclaimer}</p> : null}
             </div>
           ))}
-          {loading ? <p className="chat-status">RouteMate AI is thinking…</p> : null}
+          {loading ? <p className="chat-status chat-thinking">RouteMate AI is thinking…</p> : null}
         </div>
         <ChatInput
           value={draft}

@@ -42,6 +42,46 @@ function ambiguous(matches) {
   }
 }
 
+export function findStopsMentionedInText(message, stops = transportStops) {
+  const lower = String(message ?? '').toLowerCase()
+  const phrases = [
+    ...stops.map((stop) => ({ phrase: stop.name.toLowerCase(), id: stop.id })),
+    ...[...aliases.entries()].map(([phrase, id]) => ({ phrase, id })),
+  ].sort((left, right) => right.phrase.length - left.phrase.length)
+
+  const covered = new Array(lower.length).fill(false)
+  const found = []
+
+  for (const { phrase, id } of phrases) {
+    if (!phrase) continue
+    let from = 0
+    while (from < lower.length) {
+      const index = lower.indexOf(phrase, from)
+      if (index < 0) break
+      const end = index + phrase.length
+      const leftEdge = index === 0 || !/[a-z0-9]/i.test(lower[index - 1])
+      const rightEdge = end >= lower.length || !/[a-z0-9]/i.test(lower[end])
+      const free = leftEdge && rightEdge && !covered.slice(index, end).some(Boolean)
+      if (free) {
+        covered.fill(true, index, end)
+        found.push({ index, id })
+      }
+      from = index + 1
+    }
+  }
+
+  found.sort((left, right) => left.index - right.index)
+  const seen = new Set()
+  const ordered = []
+  for (const item of found) {
+    if (seen.has(item.id)) continue
+    seen.add(item.id)
+    const stop = stops.find((entry) => entry.id === item.id)
+    if (stop) ordered.push(stop)
+  }
+  return ordered
+}
+
 export function resolveStopName(rawName, stops = transportStops) {
   const original = typeof rawName === 'string' ? rawName.trim() : ''
   if (!original) return notFound(stops)

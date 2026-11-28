@@ -109,10 +109,12 @@ export function JourneyPlannerPage() {
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
-          eyebrow="Journey Planner"
-          title="Plan a journey"
-          description="Choose stops from the list. RouteMate calculates demonstration journey options on the server. These are not live timetables."
+          tone="planner"
+          eyebrow="Find Your Route. Enjoy Your Journey."
+          title="Plan Your Journey"
+          description="Discover smarter ways to travel across Sri Lanka. Times below come from the demonstration dataset, not a live timetable."
         />
+        <div className="planner-search">
         <JourneySearchForm
           key={formKey || 'empty'}
           submitLabel="Search Journey"
@@ -120,6 +122,7 @@ export function JourneyPlannerPage() {
           onSubmit={handleSearch}
           onClear={handleClear}
         />
+        </div>
         <DemoNotice>
           {demoDataLabel}. Schedules used by this search are demonstration
           records. They are not live or officially verified.
@@ -152,7 +155,7 @@ export function JourneyPlannerPage() {
             <div className="section-heading">
               <h2 id="sample-journeys">Journey options</h2>
               <p>
-                {`${results.journeys.length} calculated ${results.journeys.length === 1 ? 'option' : 'options'} for ${valuesFromUrl.from} to ${valuesFromUrl.to}. ${results.disclaimer}`}
+                {`${results.journeys.length} calculated ${results.journeys.length === 1 ? 'option' : 'options'} for ${valuesFromUrl.from} to ${valuesFromUrl.to}. Ordered fastest first. ${results.disclaimer}`}
               </p>
             </div>
             <div className="stack">

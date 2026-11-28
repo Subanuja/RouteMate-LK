@@ -18,6 +18,7 @@ credentials.json
 # Prototype passenger reports. This file is local storage, not source data.
 server/storage/reports.json
 server/storage/*.tmp
+server/supabase/.temp/
 
 # Logs
 logs/

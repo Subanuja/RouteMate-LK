@@ -6,7 +6,9 @@ import { HomePage } from './pages/HomePage'
 import { JourneyPlannerPage } from './pages/JourneyPlannerPage'
 import { MapPage } from './pages/MapPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RoutesPage } from './pages/RoutesPage'
 import { SchedulesPage } from './pages/SchedulesPage'
+import { UniversitiesPage } from './pages/UniversitiesPage'
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="journey-planner" element={<JourneyPlannerPage />} />
           <Route path="schedules" element={<SchedulesPage />} />
+          <Route path="routes" element={<RoutesPage />} />
+          <Route path="universities" element={<UniversitiesPage />} />
           <Route path="map" element={<MapPage />} />
           <Route path="alerts" element={<AlertsPage />} />
           <Route path="assistant" element={<AssistantPage />} />

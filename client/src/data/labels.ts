@@ -9,9 +9,10 @@ export const transportLabels = {
 export const demoDataLabel = 'Demonstration Data – Not Live'
 
 export const suggestedQuestions = [
-  'How can I travel from Colombo Fort to Kandy?',
-  'Find a train journey from Colombo Fort to Ella.',
-  'Suggest a journey with fewer transfers.',
-  'How can I reach Polonnaruwa from Kurunegala?',
-  'Explain my journey in Tamil.',
+  'How can I travel from Colombo to Kandy?',
+  'Find transport options to South Eastern University.',
+  'What railway corridors are available in Sri Lanka?',
+  'Suggest places to visit in Polonnaruwa.',
+  'Explain bus and train journey options.',
+  'Help me plan a journey.',
 ]

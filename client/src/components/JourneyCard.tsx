@@ -59,6 +59,27 @@ export function JourneyCard({
             {journey.toStop}
           </span>
         </p>
+        <ol className="route-timeline">
+          <li>
+            <span>{journey.departs}</span>
+            <strong>{journey.fromStop}</strong>
+          </li>
+          {journey.transfers > 0 ? (
+            <li className="is-transfer">
+              <span>Transfer</span>
+              <strong>{transferLabel}</strong>
+            </li>
+          ) : (
+            <li className="is-direct">
+              <span>Direct</span>
+              <strong>No change of service</strong>
+            </li>
+          )}
+          <li>
+            <span>{journey.arrives}</span>
+            <strong>{journey.toStop}</strong>
+          </li>
+        </ol>
         <dl className="meta-list">
           <div>
             <dt>Departure</dt>

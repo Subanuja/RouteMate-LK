@@ -3,6 +3,7 @@
  * Journey planning stays in the existing engine.
  */
 
+import { openSession, publishSession, updateTravelSlots } from '../services/conversation.js'
 import { AssistantError, askRouteMate } from '../services/geminiService.js'
 import { localPlannerReply } from '../services/localAssistant.js'
 
@@ -49,9 +50,18 @@ export async function postChat(req, res) {
     })
   }
 
+  const session = openSession(validation.value.previousInteractionId)
+  updateTravelSlots(validation.value.message, session)
+
   try {
-    const data = await askRouteMate(validation.value)
-    return res.json({ success: true, data })
+    const data = await askRouteMate({ ...validation.value, session })
+    if (data.journeys?.length) session.lastJourneys = data.journeys
+    session.messages.push({ role: 'assistant', text: data.reply })
+    if (session.messages.length > 8) session.messages.shift()
+    return res.json({
+      success: true,
+      data: { ...data, interactionId: publishSession(session, data.interactionId) },
+    })
   } catch (error) {
     const failure =
       error instanceof AssistantError
@@ -62,7 +72,10 @@ export async function postChat(req, res) {
       failure.statusCode === 429 || failure.statusCode === 503 || failure.statusCode === 504
     const configurationProblem = /not configured|configuration was rejected/i.test(failure.message)
     if (geminiUnavailable && !configurationProblem) {
-      return res.json({ success: true, data: localPlannerReply(validation.value.message) })
+      const data = localPlannerReply(validation.value.message, session)
+      session.messages.push({ role: 'assistant', text: data.reply })
+      if (session.messages.length > 8) session.messages.shift()
+      return res.json({ success: true, data })
     }
 
     if (failure.statusCode >= 500) {

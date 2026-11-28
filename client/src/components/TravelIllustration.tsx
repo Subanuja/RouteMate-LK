@@ -11,11 +11,11 @@ export function TravelIllustration() {
         <desc id={descId}>
           Illustration of a public bus beside a passenger train.
         </desc>
-        <rect width="520" height="400" rx="28" fill="#0B1F33" />
-        <circle cx="430" cy="72" r="28" fill="#FFB45B" />
+        <rect width="520" height="400" rx="28" fill="#172554" />
+        <circle cx="430" cy="72" r="28" fill="#FFC857" />
         <path
           d="M0 286c80-48 150 18 230-8 70-22 120-8 170-28 40-16 80-10 120 6v144H0Z"
-          fill="#00B8A9"
+          fill="#00C9A7"
           opacity="0.45"
         />
         <path
@@ -31,7 +31,7 @@ export function TravelIllustration() {
           <rect x="64" y="146" width="42" height="26" rx="4" fill="#102A43" />
           <rect x="114" y="146" width="42" height="26" rx="4" fill="#102A43" />
           <rect x="164" y="146" width="36" height="26" rx="4" fill="#102A43" />
-          <rect x="210" y="146" width="32" height="42" rx="6" fill="#00B8A9" />
+          <rect x="210" y="146" width="32" height="42" rx="6" fill="#00C9A7" />
           <circle cx="92" cy="204" r="14" fill="#102A43" />
           <circle cx="196" cy="204" r="14" fill="#102A43" />
           <circle cx="92" cy="204" r="5" fill="#F8FAFC" />
@@ -42,8 +42,8 @@ export function TravelIllustration() {
           <rect x="266" y="244" width="34" height="24" rx="4" fill="#102A43" />
           <rect x="308" y="244" width="34" height="24" rx="4" fill="#102A43" />
           <rect x="350" y="244" width="34" height="24" rx="4" fill="#102A43" />
-          <rect x="396" y="242" width="54" height="44" rx="8" fill="#38BDF8" />
-          <rect x="250" y="306" width="220" height="10" rx="4" fill="#00B8A9" />
+          <rect x="396" y="242" width="54" height="44" rx="8" fill="#176BFF" />
+          <rect x="250" y="306" width="220" height="10" rx="4" fill="#00C9A7" />
         </g>
       </svg>
       <figcaption>Illustration of bus and train travel</figcaption>

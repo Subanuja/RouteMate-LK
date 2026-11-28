@@ -94,9 +94,10 @@ export function MapPage() {
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
-          eyebrow="Map"
-          title="Stops and stations"
-          description="Browse demonstration stops on a map of Sri Lanka. The map centre is a general view of the island, not a transport stop, and vehicles are not tracked."
+          tone="map"
+          eyebrow="Explore Routes Across Sri Lanka."
+          title="Explore Transport Map"
+          description="Discover available transport stops and explore locations across Sri Lanka. Markers are approximate, and vehicles are not tracked."
         />
         <DemoNotice>
           {demoDataLabel}. OpenStreetMap provides the background map. Markers use

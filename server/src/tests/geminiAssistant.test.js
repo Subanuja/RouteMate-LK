@@ -258,6 +258,46 @@ describe('Gemini assistant', () => {
     )
   })
 
+  it('retries a busy Gemini response once', async () => {
+    useTestKey()
+    let attempts = 0
+    const client = fakeClient(() => {
+      attempts += 1
+      if (attempts === 1) {
+        const error = new Error('overloaded')
+        error.status = 503
+        throw error
+      }
+      return { id: 'recovered', output_text: 'Recovered reply.', steps: [] }
+    })
+
+    const result = await askRouteMate({ message: 'Hello', client })
+    assert.equal(attempts, 2)
+    assert.equal(result.interactionId, 'recovered')
+    assert.equal(result.reply, 'Recovered reply.')
+  })
+
+  it('adds demonstration journey cards when Gemini skips the journey tool', async () => {
+    useTestKey()
+    const client = fakeClient(() => ({
+      id: 'skipped-tool',
+      output_text: 'You can take a morning service.',
+      steps: [],
+    }))
+
+    const result = await askRouteMate({
+      message: 'How can I travel from Colombo to Kandy?',
+      client,
+    })
+
+    assert.equal(client.calls.length, 1)
+    assert.equal(result.toolUsed, true)
+    assert.ok(result.journeys.length > 0)
+    assert.match(result.reply, /You can take a morning service/)
+    assert.match(result.reply, /demonstration planner/)
+    assert.equal(result.journeys.every((journey) => journey.dataStatus === 'DEMO'), true)
+  })
+
   it('TEST 11 – the API key is removed from the assistant reply', async () => {
     useTestKey('unit-test-key-value')
     const client = fakeClient(() => ({

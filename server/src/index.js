@@ -5,6 +5,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { chatRoutes } from './routes/chatRoutes.js'
 import { reportRoutes } from './routes/reportRoutes.js'
 import { transportRoutes } from './routes/transportRoutes.js'
+import { prepareReportDatabase } from './services/reportDatabase.js'
 import { validateTransportData } from './validators/transportDataValidator.js'
 
 dotenv.config()
@@ -30,9 +31,11 @@ app.use('/api', chatRoutes)
 app.use(notFoundHandler)
 app.use(errorHandler)
 
-app.listen(port, () => {
-  console.log(`RouteMate LK backend is running on http://localhost:${port}`)
-  console.log(
-    `Loaded demonstration transport data: ${transportData.stopCount} stops, ${transportData.serviceCount} services.`,
-  )
+prepareReportDatabase().finally(() => {
+  app.listen(port, () => {
+    console.log(`RouteMate LK backend is running on http://localhost:${port}`)
+    console.log(
+      `Loaded demonstration transport data: ${transportData.stopCount} stops, ${transportData.serviceCount} services.`,
+    )
+  })
 })

@@ -6,9 +6,13 @@
 import { GoogleGenAI } from '@google/genai'
 import { routeMateSystemInstruction } from '../config/aiInstructions.js'
 import { executeSearchTransportJourneys } from './journeyTool.js'
+import { conversationContext, isGeneralConversation } from './conversation.js'
+import { formatRetrievedKnowledge, retrieveKnowledge } from './knowledgeBase.js'
+import { localPlannerReply } from './localAssistant.js'
 
 export const MAX_TOOL_ROUNDS = 2
 export const GEMINI_TIMEOUT_MS = 15000
+const RETRY_DELAY_MS = 400
 const DEFAULT_MODEL = 'gemini-3.8-flash'
 const REGISTERED_TOOL = 'search_transport_journeys'
 
@@ -119,6 +123,56 @@ function providerStatus(error) {
   return Number(error?.status ?? error?.statusCode ?? error?.code ?? error?.error?.code)
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function shouldRetry(error) {
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return false
+  const status = providerStatus(error)
+  if (status === 401 || status === 403) return false
+  const message = String(error?.message || '')
+  if (status === 429 || status === 503 || status === 504) return true
+  return /quota|rate limit|high demand|unavailable|overloaded|fetch failed|network|enotfound|econnrefused|socket/i.test(
+    message,
+  )
+}
+
+async function createInteractionReliable(ai, request) {
+  try {
+    return await createInteraction(ai, request)
+  } catch (error) {
+    const status = providerStatus(error)
+    const invalidPrevious =
+      status === 400 && /previous_interaction|interaction/i.test(String(error?.message || ''))
+    if (invalidPrevious && request.previous_interaction_id) {
+      const retryRequest = { ...request }
+      delete retryRequest.previous_interaction_id
+      return await createInteraction(ai, retryRequest)
+    }
+    if (!shouldRetry(error)) throw error
+    await wait(RETRY_DELAY_MS)
+    return await createInteraction(ai, request)
+  }
+}
+
+function withPlannerCards(message, result) {
+  if (result.toolUsed) return result
+  const grounded = localPlannerReply(message)
+  if (!grounded.toolUsed) return result
+  const note = grounded.journeys.length
+    ? 'The journey cards below come from the demonstration planner. They are not a live timetable.'
+    : 'The demonstration planner found no journey between those stops.'
+  return {
+    ...result,
+    reply: `${result.reply}\n\n${note}`,
+    journeys: grounded.journeys,
+    toolUsed: true,
+    dataStatus: 'DEMO',
+    disclaimer: 'Demonstration schedules only. Not live or officially verified.',
+  }
+}
+
 export function mapGeminiError(error) {
   if (error instanceof AssistantError) return error
   if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
@@ -168,6 +222,7 @@ export async function askRouteMate({
   message,
   previousInteractionId = null,
   client,
+  session = null,
 } = {}) {
   const config = readGeminiConfig()
   if (!config.configured) {
@@ -178,8 +233,23 @@ export async function askRouteMate({
   }
 
   const ai = client ?? createClient(config.apiKey)
-  let input = message
-  let previousId = previousInteractionId || undefined
+  const general = isGeneralConversation(message)
+  const retrieved = general ? [] : retrieveKnowledge(message, 4)
+  const retrievedText = formatRetrievedKnowledge(retrieved)
+  const context = conversationContext(session)
+  const parts = []
+  if (context) parts.push(context)
+  parts.push(`Passenger message:\n${message}`)
+  if (retrievedText) {
+    parts.push(
+      `Retrieved RouteMate records. Use them only when they answer the question. They are demonstration data, not a live timetable.\n${retrievedText}`,
+    )
+  }
+  let input = parts.join('\n\n')
+  let previousId =
+    previousInteractionId && !String(previousInteractionId).startsWith('local-')
+      ? previousInteractionId
+      : undefined
   let toolRounds = 0
   let toolUsed = false
   let journeys = []
@@ -191,15 +261,15 @@ export async function askRouteMate({
         model: config.model,
         input,
         system_instruction: routeMateSystemInstruction,
-        tools: [searchTool],
         generation_config: {
           thinking_level: 'low',
-          max_output_tokens: 1200,
+          max_output_tokens: general ? 500 : 1200,
         },
       }
+      if (!general) request.tools = [searchTool]
       if (previousId) request.previous_interaction_id = previousId
 
-      interaction = await createInteraction(ai, request)
+      interaction = await createInteractionReliable(ai, request)
 
       const calls = functionCalls(interaction)
       if (calls.length === 0 || toolRounds >= MAX_TOOL_ROUNDS) break
@@ -259,14 +329,15 @@ export async function askRouteMate({
     throw new AssistantError('The assistant did not return a conversation id.', 503)
   }
 
-  return {
+  const usedRecords = toolUsed || retrieved.length > 0
+  return withPlannerCards(message, {
     reply,
     interactionId: interaction.id,
     journeys,
     toolUsed,
-    dataStatus: toolUsed ? 'DEMO' : null,
-    disclaimer: toolUsed
-      ? 'Demonstration schedules only. Not live or officially verified.'
+    dataStatus: usedRecords ? 'DEMO' : null,
+    disclaimer: usedRecords
+      ? 'RouteMate records are demonstration data, not a live timetable. General explanations may come from Gemini.'
       : null,
-  }
+  })
 }

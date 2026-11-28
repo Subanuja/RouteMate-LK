@@ -329,8 +329,8 @@ This uses Node’s built-in test runner (`node:test`). The tests cover direct jo
 
 ## What is not included yet
 
-MongoDB, user accounts, GPS tracking, and real provider timetables belong to later phases. The AI assistant is available at `/assistant` and uses `POST /api/chat`. Put `GEMINI_API_KEY` and `GEMINI_MODEL` in `server/.env` only.
+User accounts, GPS tracking, and real provider timetables are not included. The AI assistant is available at `/assistant` and uses `POST /api/chat`. Put `GEMINI_API_KEY` and `GEMINI_MODEL` in `server/.env` only.
 
 The map page uses Leaflet and OpenStreetMap. The tile address can be changed with `VITE_MAP_TILE_URL` in `client/.env`. Stop markers are shown only when a stop record already contains valid coordinates. This dataset does not include coordinates, so the map shows Sri Lanka without pins.
 
-Passenger reports are saved in `server/storage/reports.json`. That file is simple local storage for this prototype. It is not a production database, and it is not suitable for many people submitting reports at the same time. Reports stay `PENDING_REVIEW`. Passengers cannot mark them as verified.
+Passenger reports are stored in Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set in `server/.env`. Run `server/supabase/schema.sql` in the Supabase SQL editor first. The service role key stays on the server. If those values are missing, reports fall back to `server/storage/reports.json`. Reports stay `PENDING_REVIEW`. Passengers cannot mark them as verified.

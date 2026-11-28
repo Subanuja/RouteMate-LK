@@ -5,6 +5,8 @@ const links = [
   { to: '/', label: 'Home' },
   { to: '/journey-planner', label: 'Journey Planner' },
   { to: '/schedules', label: 'Schedules' },
+  { to: '/routes', label: 'Routes' },
+  { to: '/universities', label: 'Universities' },
   { to: '/map', label: 'Map' },
   { to: '/alerts', label: 'Alerts' },
   { to: '/assistant', label: 'AI Assistant' },
@@ -56,8 +58,7 @@ export function Footer() {
         </div>
       </div>
       <p className="footer-note">
-        Schedules are demonstration data. Passenger reports stay unverified
-        until a future review process exists.
+        Schedules are demonstration data. The place and university lists are names only, with no surveyed coordinates. Passenger reports stay unverified.
       </p>
     </footer>
   )

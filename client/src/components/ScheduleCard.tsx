@@ -23,7 +23,7 @@ export function ScheduleCard({ entry }: ScheduleCardProps) {
         <span className="meta-label">Toward</span>
         {entry.destination}
       </p>
-      <p>
+      <p className="time-value">
         <span className="meta-label">
           {entry.timeKind === 'arrival' ? 'Arrival' : 'Departure'}
         </span>

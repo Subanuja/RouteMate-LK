@@ -3,7 +3,7 @@
  * Every saved report stays pending review. There is no admin verification yet.
  */
 
-import { reportStore } from '../services/reportStore.js'
+import { activeReportStore } from '../services/reportDatabase.js'
 import { REPORT_TYPES, validateReportSubmission } from '../services/reportValidation.js'
 
 const MODES = new Set(['bus', 'train'])
@@ -31,7 +31,7 @@ function publicReport(report) {
   }
 }
 
-export function createReportHandlers(store = reportStore) {
+export function createReportHandlers(store = activeReportStore) {
   return {
     async postReport(req, res) {
       const validation = validateReportSubmission(req.body)

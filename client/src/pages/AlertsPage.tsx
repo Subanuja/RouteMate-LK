@@ -87,9 +87,10 @@ export function AlertsPage() {
     <div className="page">
       <div className="section-inner stack">
         <PageHeader
-          eyebrow="Alerts"
-          title="Passenger reports"
-          description="Tell RouteMate about a bus or train problem. Reports stay pending until a future review process exists."
+          tone="alerts"
+          eyebrow="Stay Informed. Travel Confidently."
+          title="Transport Alerts & Reports"
+          description="Stay informed about reported transport disruptions and share travel updates. Passenger reports stay pending until a future review process exists."
         />
         <DemoNotice>
           Passenger reports are community-submitted information and may not be
@@ -141,6 +142,31 @@ export function AlertsPage() {
             </button>
           ))}
         </div>
+
+        {!loading && !error ? (
+          <section className="summary-grid" aria-label="Report counts in this list">
+            <article className="summary-card">
+              <p>In this list</p>
+              <strong>{reports.length}</strong>
+            </article>
+            <article className="summary-card summary-pending">
+              <p>Pending review</p>
+              <strong>{reports.filter((report) => report.status === 'PENDING_REVIEW').length}</strong>
+            </article>
+            <article className="summary-card summary-verified">
+              <p>Verified</p>
+              <strong>{reports.filter((report) => report.status !== 'PENDING_REVIEW').length}</strong>
+            </article>
+            <article className="summary-card summary-bus">
+              <p>Bus reports</p>
+              <strong>{reports.filter((report) => report.transportMode === 'bus').length}</strong>
+            </article>
+            <article className="summary-card summary-train">
+              <p>Train reports</p>
+              <strong>{reports.filter((report) => report.transportMode === 'train').length}</strong>
+            </article>
+          </section>
+        ) : null}
 
         <section className="stack" aria-labelledby="report-list-heading">
           <h2 id="report-list-heading" className="results-title">

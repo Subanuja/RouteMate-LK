@@ -11,8 +11,10 @@ type NavbarProps = {
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/journey-planner', label: 'Journey Planner', end: false },
+  { to: '/journey-planner', label: 'Planner', end: false },
   { to: '/schedules', label: 'Schedules', end: false },
+  { to: '/routes', label: 'Routes', end: false },
+  { to: '/universities', label: 'Universities', end: false },
   { to: '/map', label: 'Map', end: false },
   { to: '/alerts', label: 'Alerts', end: false },
   { to: '/assistant', label: 'AI Assistant', end: false },
