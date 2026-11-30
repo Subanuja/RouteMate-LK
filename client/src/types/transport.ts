@@ -5,7 +5,7 @@ export type TransportStop = {
   name: string
   district: string
   stopType: 'bus_station' | 'railway_station'
-  dataStatus: 'DEMO'
+  dataStatus: 'DEMO' | 'OFFICIAL'
   latitude?: number
   longitude?: number
 }
@@ -51,9 +51,12 @@ export type JourneyLeg = {
   transportMode: 'bus' | 'train'
   origin: JourneyPlace
   destination: JourneyPlace
-  departureTime: string
-  arrivalTime: string
-  durationMinutes: number
+  departureTime: string | null
+  arrivalTime: string | null
+  durationMinutes: number | null
+  operator?: string | null
+  busType?: string | null
+  intermediateStops?: string[]
 }
 
 export type PlannedJourney = {
@@ -61,13 +64,22 @@ export type PlannedJourney = {
   origin: JourneyPlace
   destination: JourneyPlace
   legs: JourneyLeg[]
-  departureTime: string
-  arrivalTime: string
-  totalDurationMinutes: number
+  departureTime: string | null
+  arrivalTime: string | null
+  totalDurationMinutes: number | null
   transferCount: number
   totalTransferWaitMinutes: number
-  dataStatus: 'DEMO'
+  dataStatus: 'DEMO' | 'OFFICIAL'
   dataDisclaimer: string
+  routeNumber?: string
+  operator?: string | null
+  busType?: string | null
+  fareLkr?: number | null
+  fareStatus?: 'VERIFIED' | 'NOT_PUBLISHED'
+  intermediateStops?: string[]
+  verificationStatus?: string
+  sourceUrl?: string | null
+  verifiedOn?: string | null
 }
 
 export type JourneySearchRequest = {
@@ -77,6 +89,7 @@ export type JourneySearchRequest = {
   transportMode: TransportMode
   maxTransfers: 0 | 1
   sortBy: 'FASTEST' | 'FEWEST_TRANSFERS'
+  busSort?: 'earliest' | 'shortest' | 'fare'
 }
 
 export type ApiSuccess<T> = {
@@ -95,7 +108,7 @@ export type JourneySearchResponse = {
     totalResults: number
   }
   meta: {
-    dataStatus: 'DEMO'
+    dataStatus: 'DEMO' | 'OFFICIAL' | 'MIXED'
     disclaimer: string
     engineDisclaimer?: string
   }

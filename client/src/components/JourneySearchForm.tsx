@@ -38,7 +38,7 @@ export function JourneySearchForm({
   useEffect(() => {
     let cancelled = false
 
-    getStops()
+    getStops({ include: 'official' })
       .then((data) => {
         if (cancelled) return
         setStops(data)

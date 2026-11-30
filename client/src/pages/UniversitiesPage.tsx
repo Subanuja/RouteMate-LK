@@ -60,10 +60,11 @@ export function UniversitiesPage() {
           </label>
         </div>
 
+        <p className="directory-count">{t('universities.count', { count: visible.length })}</p>
         {visible.length === 0 ? (
           <p className="directory-empty">{t('universities.empty')}</p>
         ) : (
-          <div className="directory-grid">
+          <div className="directory-grid university-grid">
             {visible.map((item) => (
               <article key={item.id} className="directory-card">
                 <div className="university-mark" aria-hidden="true">

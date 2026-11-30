@@ -1,0 +1,22 @@
+{
+  "source": {
+    "id": "sltb-eseat-route-88",
+    "publisher": "Sri Lanka Transport Board",
+    "title": "SLTB eSeat public timetable search, Jaffna to Trincomalee",
+    "url": "https://sltb.eseat.lk/bus/schedule/search?bus_type=any&end=00%3A00&from=11&start=00%3A10&to=29",
+    "retrievedOn": "2026-11-30",
+    "notes": "Public timetable rows retrieved from the SLTB eSeat schedule search. Operating days, registration numbers, and fares are not printed on this page."
+  },
+  "schedules": [
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "04:00", "arrivalTime": "13:30", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "05:00", "arrivalTime": "11:00", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "07:00", "arrivalTime": "12:20", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "09:00", "arrivalTime": "14:25", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "11:15", "arrivalTime": "16:35", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "12:15", "arrivalTime": "17:35", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "14:00", "arrivalTime": "10:30", "arrivalDayOffset": 1, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "14:15", "arrivalTime": "19:30", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "16:15", "arrivalTime": "21:30", "arrivalDayOffset": 0, "busType": "Normal", "operator": "Sri Lanka Transport Board" },
+    { "routeNumber": "88", "origin": "Jaffna", "destination": "Trincomalee", "via": ["Medawachchiya"], "departureTime": "19:00", "arrivalTime": "00:20", "arrivalDayOffset": 1, "busType": "Normal", "operator": "Sri Lanka Transport Board" }
+  ]
+}

@@ -9,6 +9,7 @@ type JourneyCardProps = {
   journey: JourneySample
   selected?: boolean
   recommended?: boolean
+  recommendLabel?: string
   onSelect?: (id: string) => void
 }
 
@@ -22,6 +23,7 @@ export function JourneyCard({
   journey,
   selected = false,
   recommended = false,
+  recommendLabel,
   onSelect,
 }: JourneyCardProps) {
   const { t, tx } = useI18n()
@@ -44,13 +46,19 @@ export function JourneyCard({
         .join(' ')}
     >
       <div className="journey-main">
-        {recommended ? <p className="recommend-flag">{t('planner.fastest')}</p> : null}
+        {recommended ? (
+          <p className="recommend-flag">{recommendLabel || t('planner.fastest')}</p>
+        ) : null}
         <div className="card-kicker">
           <span className={`badge badge-${journey.mode}`}>
             <Icon size={16} aria-hidden="true" />
             {tx(transportLabels[journey.mode])}
           </span>
-          <span className="badge">{tx(demoDataLabel)}</span>
+          {journey.dataStatus === 'OFFICIAL' ? (
+            <span className="badge badge-official">{t('planner.official')}</span>
+          ) : (
+            <span className="badge">{tx(demoDataLabel)}</span>
+          )}
         </div>
         <h3>{tx(journey.route)}</h3>
         <p className="journey-stops">
@@ -65,7 +73,7 @@ export function JourneyCard({
         </p>
         <ol className="route-timeline">
           <li>
-            <span>{journey.departs}</span>
+            <span>{journey.departs || t('planner.notPublished')}</span>
             <strong>{tx(journey.fromStop)}</strong>
           </li>
           {journey.transfers > 0 ? (
@@ -80,28 +88,38 @@ export function JourneyCard({
             </li>
           )}
           <li>
-            <span>{journey.arrives}</span>
+            <span>{journey.arrives || t('planner.notPublished')}</span>
             <strong>{tx(journey.toStop)}</strong>
           </li>
         </ol>
         <dl className="meta-list">
           <div>
             <dt>{t('planner.departure')}</dt>
-            <dd>{journey.departs}</dd>
+            <dd>{journey.departs || t('planner.notPublished')}</dd>
           </div>
           <div>
             <dt>{t('planner.arrival')}</dt>
-            <dd>{journey.arrives}</dd>
+            <dd>{journey.arrives || t('planner.notPublished')}</dd>
           </div>
           <div>
             <dt>{t('planner.duration')}</dt>
-            <dd>{tx(journey.duration)}</dd>
+            <dd>{journey.duration ? tx(journey.duration) : t('planner.notPublished')}</dd>
           </div>
           <div>
             <dt>{t('planner.transfersLabel')}</dt>
             <dd className="transfer-value">{transferLabel}</dd>
           </div>
-          {journey.fareLkr !== undefined ? (
+          {journey.fareStatus === 'VERIFIED' && journey.fareLkr != null ? (
+            <div>
+              <dt>{t('planner.verifiedFare')}</dt>
+              <dd>LKR {journey.fareLkr}</dd>
+            </div>
+          ) : journey.dataStatus === 'OFFICIAL' ? (
+            <div>
+              <dt>{t('planner.verifiedFare')}</dt>
+              <dd>{t('planner.notPublished')}</dd>
+            </div>
+          ) : journey.fareLkr !== undefined ? (
             <div>
               <dt>{t('planner.sampleFare')}</dt>
               <dd>LKR {journey.fareLkr}</dd>
@@ -110,7 +128,9 @@ export function JourneyCard({
         </dl>
       </div>
       <div className="journey-actions">
-        <p className="duration-callout">{tx(journey.duration)}</p>
+        <p className="duration-callout">
+          {journey.duration ? tx(journey.duration) : t('planner.notPublished')}
+        </p>
         <Button
           type="button"
           variant={selected ? 'primary' : 'secondary'}
@@ -131,7 +151,37 @@ export function JourneyCard({
       {open ? (
         <div className="journey-details" id={detailsId}>
           <p>{tx(journey.description)}</p>
-          <p>{journey.fareLkr !== undefined ? t('planner.demoFare') : t('planner.demoTimes')}</p>
+          {journey.dataStatus === 'OFFICIAL' ? (
+            <>
+              <p>
+                {t('planner.operator')}: {journey.operator || t('planner.notPublished')}
+              </p>
+              <p>
+                {t('planner.busType')}: {journey.busType || t('planner.notPublished')}
+              </p>
+              <p>
+                {t('planner.stops')}:{' '}
+                {journey.intermediateStops && journey.intermediateStops.length
+                  ? journey.intermediateStops.join(', ')
+                  : t('planner.notPublished')}
+              </p>
+              <p>
+                {t('planner.verification')}:{' '}
+                {journey.verificationStatus === 'SCHEDULE_VERIFIED'
+                  ? t('planner.scheduleVerified')
+                  : t('planner.timetableMissing')}
+              </p>
+              {journey.sourceUrl ? (
+                <p>
+                  <a href={journey.sourceUrl} rel="noreferrer" target="_blank">
+                    {journey.sourceUrl}
+                  </a>
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p>{journey.fareLkr !== undefined ? t('planner.demoFare') : t('planner.demoTimes')}</p>
+          )}
         </div>
       ) : null}
     </article>

@@ -40,8 +40,9 @@ export function LocationInput({
     const needle = value.trim().toLowerCase()
     if (!needle) return true
     const names = [stop.name, tx(stop.name), stop.district, tx(stop.district)]
-    return names.some((name) => name.toLowerCase().includes(needle))
+    return names.some((name) => (name || '').toLowerCase().includes(needle))
   })
+  const shown = matches.slice(0, 40)
   const shownValue = (suggestions ?? []).some((stop) => stop.name === value) ? tx(value) : value
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export function LocationInput({
 
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setActiveIndex((current) => Math.min(current + 1, Math.max(matches.length - 1, 0)))
+      setActiveIndex((current) => Math.min(current + 1, Math.max(shown.length - 1, 0)))
     }
 
     if (event.key === 'ArrowUp') {
@@ -79,9 +80,9 @@ export function LocationInput({
       setActiveIndex((current) => Math.max(current - 1, 0))
     }
 
-    if (event.key === 'Enter' && open && matches[activeIndex]) {
+    if (event.key === 'Enter' && open && shown[activeIndex]) {
       event.preventDefault()
-      choose(matches[activeIndex])
+      choose(shown[activeIndex])
     }
   }
 
@@ -106,7 +107,7 @@ export function LocationInput({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         aria-activedescendant={
-          open && matches[activeIndex] ? `${listId}-${activeIndex}` : undefined
+          open && shown[activeIndex] ? `${listId}-${activeIndex}` : undefined
         }
         onFocus={() => setOpen(true)}
         onChange={(event) => {
@@ -116,9 +117,9 @@ export function LocationInput({
         }}
         onKeyDown={handleKeyDown}
       />
-      {open && matches.length > 0 ? (
+      {open && shown.length > 0 ? (
         <ul id={listId} className="suggestion-list" role="listbox">
-          {matches.map((stop, index) => (
+          {shown.map((stop, index) => (
             <li key={stop.id} role="presentation">
               <button
                 id={`${listId}-${index}`}
@@ -136,7 +137,7 @@ export function LocationInput({
           ))}
         </ul>
       ) : null}
-      {open && !loading && value.trim() && matches.length === 0 ? (
+      {open && !loading && value.trim() && shown.length === 0 ? (
         <p className="suggestion-empty">{tx('No matching stops. Choose a name from the list.')}</p>
       ) : null}
       {error ? (

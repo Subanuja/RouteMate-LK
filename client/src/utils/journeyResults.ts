@@ -11,7 +11,7 @@ function journeyMode(journey: PlannedJourney): JourneyMode {
 function describeJourney(journey: PlannedJourney): string {
   const steps = journey.legs.map((leg, index) => {
     const kind = leg.transportMode === 'bus' ? 'Bus' : 'Train'
-    return `${index + 1}. ${kind} ${leg.serviceName}: ${leg.origin.name} ${leg.departureTime} to ${leg.destination.name} ${leg.arrivalTime}.`
+    return `${index + 1}. ${kind} ${leg.serviceName}: ${leg.origin.name} ${leg.departureTime || 'not published'} to ${leg.destination.name} ${leg.arrivalTime || 'not published'}.`
   })
 
   if (journey.transferCount === 1 && journey.legs[0]) {
@@ -40,10 +40,22 @@ export function toJourneyCard(journey: PlannedJourney): JourneySample {
     to: journey.destination.name,
     fromStop: firstLeg?.origin.name ?? journey.origin.name,
     toStop: lastLeg?.destination.name ?? journey.destination.name,
-    departs: journey.departureTime,
-    arrives: journey.arrivalTime,
-    duration: formatDurationMinutes(journey.totalDurationMinutes),
+    departs: journey.departureTime ?? '',
+    arrives: journey.arrivalTime ?? '',
+    duration:
+      journey.totalDurationMinutes == null
+        ? ''
+        : formatDurationMinutes(journey.totalDurationMinutes),
     transfers: journey.transferCount,
+    fareLkr: journey.fareLkr ?? undefined,
     description: describeJourney(journey),
+    dataStatus: journey.dataStatus === 'OFFICIAL' ? 'OFFICIAL' : 'DEMO',
+    operator: journey.operator,
+    busType: journey.busType,
+    fareStatus: journey.fareStatus,
+    verificationStatus: journey.verificationStatus,
+    intermediateStops: journey.intermediateStops,
+    sourceUrl: journey.sourceUrl,
+    routeNumber: journey.routeNumber,
   }
 }

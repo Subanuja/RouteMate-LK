@@ -5,9 +5,9 @@
 
 import { transportServices } from '../data/transportServices.js'
 import { transportStops } from '../data/transportStops.js'
+import { canonicalKey, officialDatabase, officialStops, searchOfficialBuses } from '../official/catalog.js'
 import {
   DATA_DISCLAIMER,
-  DATA_STATUS,
   searchJourneys,
 } from '../services/journeyPlanner.js'
 
@@ -62,6 +62,20 @@ export function getStops(req, res) {
     }
     seen.add(stop.id)
     data.push(stop)
+  }
+
+  if (queryValue(req.query.include) === 'official') {
+    for (const stop of officialStops(officialDatabase())) {
+      if (seen.has(stop.id)) continue
+      if (type && stop.stopType !== type) continue
+      if (district && stop.district.toLowerCase() !== district) continue
+      if (search) {
+        const haystack = `${stop.name} ${stop.district} ${stop.id}`.toLowerCase()
+        if (!haystack.includes(search)) continue
+      }
+      seen.add(stop.id)
+      data.push(stop)
+    }
   }
 
   return res.json({
@@ -160,44 +174,135 @@ export function getSchedules(req, res) {
   })
 }
 
+function namedStop(stopId) {
+  const official = officialDatabase()
+    .prepare('SELECT name FROM bus_stops WHERE id = ?')
+    .get(stopId)
+  if (official?.name) return official.name
+  return stopById.get(stopId)?.name ?? ''
+}
+
+function toOfficialJourney(result) {
+  const origin = { id: result.originId, name: result.origin }
+  const destination = { id: result.destinationId, name: result.destination }
+  return {
+    id: result.id,
+    origin,
+    destination,
+    legs: [
+      {
+        serviceId: result.id,
+        serviceName: `Route ${result.routeNumber}`,
+        transportMode: 'bus',
+        origin,
+        destination,
+        departureTime: result.departureTime,
+        arrivalTime: result.arrivalTime,
+        durationMinutes: result.durationMinutes,
+        operator: result.operator,
+        busType: result.busType,
+        intermediateStops: result.intermediateStops,
+      },
+    ],
+    departureTime: result.departureTime,
+    arrivalTime: result.arrivalTime,
+    totalDurationMinutes: result.durationMinutes,
+    transferCount: 0,
+    totalTransferWaitMinutes: 0,
+    dataStatus: 'OFFICIAL',
+    dataDisclaimer:
+      'Official published bus record. A time or fare is included only when the source printed it.',
+    routeNumber: result.routeNumber,
+    operator: result.operator,
+    busType: result.busType,
+    fareLkr: result.fareLkr,
+    fareStatus: result.fareStatus,
+    operatingDays: result.operatingDays,
+    registrationNumber: result.registrationNumber,
+    intermediateStops: result.intermediateStops,
+    verificationStatus: result.verificationStatus,
+    sourceUrl: result.sourceUrl,
+    verifiedOn: result.verifiedOn,
+  }
+}
+
 export function searchJourneyOptions(req, res) {
   const body =
     req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? { ...req.body } : {}
+  const mode = body.transportMode ?? 'both'
+  const originName = namedStop(typeof body.originStopId === 'string' ? body.originStopId.trim() : '')
+  const destinationName = namedStop(
+    typeof body.destinationStopId === 'string' ? body.destinationStopId.trim() : '',
+  )
 
-  if (typeof body.maxTransfers === 'string' && body.maxTransfers.trim() !== '') {
-    body.maxTransfers = Number(body.maxTransfers)
+  if (!originName || !destinationName) {
+    return fail(res, 400, 'Choose a starting place and a destination from the list.')
+  }
+  if (canonicalKey(originName) === canonicalKey(destinationName)) {
+    return fail(res, 400, 'Starting stop and destination must be different.')
   }
 
-  const result = searchJourneys(body)
-
-  if (!result.ok) {
-    return fail(
-      res,
-      400,
-      result.message || 'Invalid journey search request',
-      result.errors ?? ['Invalid journey search request'],
-    )
+  const departureTime =
+    typeof body.departureTime === 'string' && body.departureTime.trim()
+      ? body.departureTime.trim()
+      : '00:00'
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(departureTime)) {
+    return fail(res, 400, 'Departure time must use the HH:mm format, for example 06:30.')
+  }
+  if (!['bus', 'train', 'both'].includes(mode)) {
+    return fail(res, 400, 'Transport type must be bus, train, or both.')
   }
 
-  const journeys = result.journeys
-  const message =
-    result.errorType === 'NO_ROUTE'
-      ? result.message
-      : 'Journey options retrieved successfully'
+  const busSort = ['earliest', 'shortest', 'fare'].includes(body.busSort) ? body.busSort : 'earliest'
+  const busJourneys =
+    mode === 'train'
+      ? []
+      : searchOfficialBuses(officialDatabase(), {
+          originName,
+          destinationName,
+          departureTime,
+          sort: busSort,
+        }).map(toOfficialJourney)
+
+  let trainJourneys = []
+  if (mode !== 'bus' && stopById.has(body.originStopId) && stopById.has(body.destinationStopId)) {
+    const demo = searchJourneys({
+      ...body,
+      transportMode: 'train',
+      departureTime,
+      maxTransfers: body.maxTransfers ?? 1,
+      sortBy: body.sortBy ?? 'FASTEST',
+    })
+    if (demo.ok) {
+      trainJourneys = demo.journeys.filter((journey) =>
+        journey.legs.every((leg) => leg.transportMode === 'train'),
+      )
+    }
+  }
+
+  const journeys = [...busJourneys, ...trainJourneys]
+  const hasOfficial = busJourneys.length > 0
+  const hasDemo = trainJourneys.length > 0
+  const message = journeys.length
+    ? 'Journey options retrieved successfully'
+    : 'No verified bus route was published between these places in the imported official sources.'
 
   return res.json({
     success: true,
     message,
     data: {
-      origin: journeys[0]?.origin ?? place(body.originStopId),
-      destination: journeys[0]?.destination ?? place(body.destinationStopId),
+      origin: { id: body.originStopId, name: originName },
+      destination: { id: body.destinationStopId, name: destinationName },
       journeys,
       totalResults: journeys.length,
     },
     meta: {
-      dataStatus: DATA_STATUS,
-      disclaimer: 'Demonstration schedules only. Not live or officially verified.',
+      dataStatus: hasOfficial && hasDemo ? 'MIXED' : hasOfficial ? 'OFFICIAL' : 'DEMO',
+      disclaimer: hasOfficial
+        ? 'Bus routes and fares come from the National Transport Commission list effective 6 July 2026. A time is shown only when a timetable published it. Train results are demonstration data.'
+        : 'No verified bus route was published for this search. Train results, when shown, are demonstration data.',
       engineDisclaimer: DATA_DISCLAIMER,
+      busSort,
     },
   })
 }

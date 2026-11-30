@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DemoNotice } from '../components/DemoNotice'
 import { EmptyState } from '../components/EmptyState'
 import { FormError } from '../components/FormError'
@@ -7,7 +7,6 @@ import { JourneyCard } from '../components/JourneyCard'
 import { JourneySearchForm } from '../components/JourneySearchForm'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
-import { demoDataLabel } from '../data/labels'
 import { useI18n } from '../i18n/LanguageProvider'
 import { ApiError } from '../services/api'
 import { searchJourneys } from '../services/transportService'
@@ -31,6 +30,9 @@ export function JourneyPlannerPage() {
   const { t, tx } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryString = searchParams.toString()
+  const busSortParam = searchParams.get('busSort')
+  const busSort =
+    busSortParam === 'shortest' || busSortParam === 'fare' ? busSortParam : 'earliest'
   const valuesFromUrl = useMemo(
     () => parseJourneySearch(new URLSearchParams(queryString)),
     [queryString],
@@ -63,6 +65,7 @@ export function JourneyPlannerPage() {
       transportMode: valuesFromUrl.mode,
       maxTransfers: 1,
       sortBy: 'FASTEST',
+      busSort,
     })
       .then((response) => {
         if (cancelled) return
@@ -95,10 +98,12 @@ export function JourneyPlannerPage() {
     return () => {
       cancelled = true
     }
-  }, [valuesFromUrl])
+  }, [valuesFromUrl, busSort])
 
   function handleSearch(values: JourneySearchValues) {
-    setSearchParams(toJourneySearchParams(values))
+    const params = toJourneySearchParams(values)
+    if (busSort !== 'earliest') params.set('busSort', busSort)
+    setSearchParams(params)
   }
 
   function handleClear() {
@@ -126,7 +131,7 @@ export function JourneyPlannerPage() {
         />
         </div>
         <DemoNotice>
-          {tx(demoDataLabel)}. {t('planner.notice')}
+          {t('planner.notice')} <Link to="/data-coverage">{t('nav.coverage')}</Link>
         </DemoNotice>
 
         {results.status === 'idle' ? (
@@ -167,6 +172,21 @@ export function JourneyPlannerPage() {
                   disclaimer: tx(results.disclaimer),
                 })}
               </p>
+              <label className="field">
+                <span className="field-label">{t('planner.sort')}</span>
+                <select
+                  value={busSort}
+                  onChange={(event) => {
+                    const next = new URLSearchParams(searchParams)
+                    next.set('busSort', event.target.value)
+                    setSearchParams(next)
+                  }}
+                >
+                  <option value="earliest">{t('planner.sortEarliest')}</option>
+                  <option value="shortest">{t('planner.sortShortest')}</option>
+                  <option value="fare">{t('planner.sortFare')}</option>
+                </select>
+              </label>
               {valuesFromUrl.time ? null : <p className="result-note">{t('planner.noTime')}</p>}
             </div>
             <div className="stack">
@@ -175,6 +195,15 @@ export function JourneyPlannerPage() {
                   key={journey.id}
                   journey={journey}
                   recommended={index === 0}
+                  recommendLabel={
+                    journey.dataStatus === 'OFFICIAL'
+                      ? busSort === 'fare'
+                        ? t('planner.sortFare')
+                        : busSort === 'shortest'
+                          ? t('planner.sortShortest')
+                          : t('planner.sortEarliest')
+                      : t('planner.fastest')
+                  }
                   selected={selectedId === journey.id}
                   onSelect={setSelectedId}
                 />

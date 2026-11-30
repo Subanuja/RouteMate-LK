@@ -17,6 +17,7 @@ credentials.json
 
 # Prototype passenger reports. This file is local storage, not source data.
 server/storage/reports.json
+server/data/official/*.sqlite
 server/storage/*.tmp
 server/supabase/.temp/
 

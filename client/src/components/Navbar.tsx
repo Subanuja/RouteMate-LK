@@ -12,8 +12,10 @@ const links: { to: string; label: MessageKey; end: boolean }[] = [
   { to: '/routes', label: 'nav.routes', end: false },
   { to: '/universities', label: 'nav.universities', end: false },
   { to: '/map', label: 'nav.map', end: false },
+  { to: '/live-tracking', label: 'nav.live', end: false },
   { to: '/alerts', label: 'nav.alerts', end: false },
   { to: '/assistant', label: 'nav.assistant', end: false },
+  { to: '/data-coverage', label: 'nav.coverage', end: false },
 ]
 
 export function Navbar() {

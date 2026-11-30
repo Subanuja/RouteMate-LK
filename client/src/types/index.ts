@@ -38,6 +38,14 @@ export type JourneySample = {
   transfers: number
   fareLkr?: number
   description: string
+  dataStatus?: 'DEMO' | 'OFFICIAL'
+  operator?: string | null
+  busType?: string | null
+  fareStatus?: 'VERIFIED' | 'NOT_PUBLISHED'
+  verificationStatus?: string
+  intermediateStops?: string[]
+  sourceUrl?: string | null
+  routeNumber?: string
 }
 
 export type ScheduleSample = {

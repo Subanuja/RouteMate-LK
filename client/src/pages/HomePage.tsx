@@ -1,4 +1,4 @@
-import { Bell, Bus, Calendar, GraduationCap, Map, Route, Sparkles, TrainFront } from 'lucide-react'
+import { Bell, Bus, Calendar, GraduationCap, Map, Radio, Route, Sparkles, TrainFront } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { JourneySearchForm } from '../components/JourneySearchForm'
 import { TransportCard } from '../components/TransportCard'
@@ -14,6 +14,7 @@ const quickLinks = [
   { titleKey: 'home.quickTrain', href: '/routes?mode=train', icon: <TrainFront size={18} aria-hidden="true" /> },
   { titleKey: 'home.quickUniversity', href: '/universities', icon: <GraduationCap size={18} aria-hidden="true" /> },
   { titleKey: 'home.quickMap', href: '/map', icon: <Map size={18} aria-hidden="true" /> },
+  { titleKey: 'home.quickLive', href: '/live-tracking', icon: <Radio size={18} aria-hidden="true" /> },
   { titleKey: 'home.quickAssistant', href: '/assistant', icon: <Sparkles size={18} aria-hidden="true" /> },
 ] as const
 
@@ -52,6 +53,13 @@ const features = [
     tone: 'feature-plan',
     href: '/alerts',
     icon: <Bell size={22} aria-hidden="true" />,
+  },
+  {
+    titleKey: 'home.liveTitle',
+    textKey: 'home.liveText',
+    tone: 'feature-schedule',
+    href: '/live-tracking',
+    icon: <Radio size={22} aria-hidden="true" />,
   },
 ] as const
 

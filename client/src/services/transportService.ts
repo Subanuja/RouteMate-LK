@@ -12,6 +12,7 @@ type StopFilters = {
   search?: string
   district?: string
   type?: TransportStop['stopType']
+  include?: 'official'
 }
 
 type ServiceFilters = {
@@ -37,7 +38,7 @@ function queryString(values: Record<string, string | undefined>): string {
 let stopsRequest: Promise<TransportStop[]> | null = null
 
 export function getStops(filters: StopFilters = {}): Promise<TransportStop[]> {
-  const hasFilters = Boolean(filters.search || filters.district || filters.type)
+  const hasFilters = Boolean(filters.search || filters.district || filters.type || filters.include)
   if (!hasFilters && stopsRequest) {
     return stopsRequest
   }
@@ -47,6 +48,7 @@ export function getStops(filters: StopFilters = {}): Promise<TransportStop[]> {
       search: filters.search,
       district: filters.district,
       type: filters.type,
+      include: filters.include,
     })}`,
   ).then((response) => response.data)
 

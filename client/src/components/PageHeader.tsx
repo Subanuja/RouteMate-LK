@@ -4,7 +4,7 @@ type PageHeaderProps = {
   eyebrow?: string
   title: string
   description: string
-  tone?: 'planner' | 'schedules' | 'map' | 'alerts' | 'assistant'
+  tone?: 'planner' | 'schedules' | 'map' | 'alerts' | 'assistant' | 'tracking'
 }
 
 export function PageHeader({ eyebrow, title, description, tone = 'planner' }: PageHeaderProps) {
